@@ -186,7 +186,7 @@
         tables[i]=pack(mix[j].map((v,c)=>Math.round(v+(mix[j+1][c]-v)*(u-j))));
       }
       blendRamps(8,0,7);
-      weather.style.backgroundColor=['#0906292b','#06443450','#52135d4f','#0a1539a8','#44719a73','#e4935d55'][s];
+      weather.style.backgroundColor=['#04131a18','#10342a41','#3620464f','#07152961','#6697ac51','#eea25447'][s];
     }
   }
   function background(){
@@ -456,6 +456,7 @@
   // Warm only the visible strip, in small slices while the menu is open.
   function prepareStage(){
     cancelAnimationFrame(warmId);
+    if(draw3D)return;
     const top=Math.round(p*SH*S-RM*TS+H*.62)+Math.ceil(RC*TILT);
     let first=Math.max(0,Math.floor((top-H-RC*TILT)/CH));
     const last=Math.floor(top/CH)+1;
@@ -1040,7 +1041,7 @@
       const t = ac.currentTime;
       windGain.gain.setTargetAtTime(0.055 + env.over * 0.05 + env.snow * 0.07 + env.dawn * 0.01, t, 0.8);
       windLp.frequency.setTargetAtTime(300 + env.snow * 260 + env.over * 120, t, 0.8);
-      rainGain.gain.setTargetAtTime(env.rain * 0.085, t, 0.8);
+      rainGain.gain.setTargetAtTime(.011 + env.rain * 0.062, t, 0.8);
       humGain.gain.setTargetAtTime(env.rune * 0.028, t, 0.8);
     } catch (e) { /* تجاهل */ }
   }
@@ -1178,6 +1179,7 @@
     try { localStorage.setItem('suood-mute', muted ? '1' : '0'); } catch (e) { /* تجاهل */ }
     audioInit();
     if (master) master.gain.value = muted ? 0 : 0.9;
+    prologue?.volume();
   });
   // ---------- الحالة ----------
   let p = 0, time = 0;
@@ -1276,6 +1278,7 @@
     showHint('', [STAGES[st].tip], 6);
     nextHaz = Math.max(nextHaz, time + 3.2);
     if (arrived) {
+      resetBattle();
       lives = 3; drawLives();
       liveEl.textContent = 'المرحلة ' + ORD[st] + '، ' + STAGES[st].name + '. عادت شعلاتك';
       tone('sine', 392, 0, 0.5, 0.07); tone('sine', 523, 0, 0.5, 0.07, 0.12); tone('sine', 659, 0, 0.6, 0.07, 0.24); tone('sine', 784, 0, 0.9, 0.07, 0.36);
@@ -1310,7 +1313,7 @@
     resetInput(); shake=0; camPan=0; atGap=-10; duckPose=0; lastFoot=Math.round(p); capeBlow=0;
     stage.inert=false; startEl.inert=true; endEl.inert=true;
     prev=performance.now();schedule();
-    nextHaz = time + 4.5; nextStar = time + 3;
+    resetBattle();nextHaz = time + 8.3; nextStar = time + 2.5;
     document.body.classList.remove('title');
     startEl.classList.add('hide');
     endEl.classList.add('hide'); endEl.setAttribute('aria-hidden', 'true');
@@ -1320,7 +1323,7 @@
     try { stage.focus({ preventScroll: true }); } catch (e) { /* تجاهل */ }
   }
   function toTitle() {
-    mode='title';halt();
+    mode='title';halt();resetBattle();
     stage.inert=true; startEl.inert=false;endEl.inert=true;
     document.body.classList.remove('summit');
     endT = 0; beaconLit = false; beaconGrow = 0; endShown = false;
@@ -1336,7 +1339,7 @@
     lives = 3; stars = 0; starsEl.textContent = '✦ ' + num(0);
     things.length = 0;
     hurtUntil = time + 2.5; nextHaz = time + 3.5; nextStar = time + 3;
-    resetInput();mode='play'; drawLives(); hintEl.classList.add('gone');
+    resetInput();mode='play'; resetBattle();drawLives(); hintEl.classList.add('gone');
     if (musicBus) musicBus.gain.value = 0.6;
   }
   function startSummit() {
@@ -1357,12 +1360,103 @@
     endEl.classList.remove('hide'); endEl.setAttribute('aria-hidden', 'false');
     try { againEl.focus({ preventScroll: true }); } catch (e) { /* تجاهل */ }
   }
-  playEl.addEventListener('click', () => {
-    if (mode !== 'title') return;
-    audioInit(); startMusic();
-    beginRun(selStage);
+  // The same rules drive both the 3D view and the low-power Canvas fallback.
+  const surface3D=$('depth'),colossus=$('colossus'),danger=$('danger');
+  let draw3D=null;
+  try{if(window.lanternScene)draw3D=window.lanternScene(surface3D,gapAt,reduceMotion)}
+  catch(e){console.warn('استخدام العرض المبسّط',e)}
+  function viewMode(){
+    canvas.hidden=!!draw3D;surface3D.hidden=!draw3D;
+    document.body.classList.toggle('in-depth',!!draw3D);
+  }
+  viewMode();
+  let nextAttack=Infinity,charge=-1,impact=-10,warning=-1,seenPrologue=false;
+  function endAttack(){
+    charge=-1;warning=-1;danger.hidden=true;colossus.style.opacity='0';
+  }
+  function smash(){
+    impact=time;shake=reduceMotion?0:.46;
+    if(!reduceMotion)flash=.74;
+    thunder(.05);tone('sine',148,29,1.45,.44);noise('lowpass',830,.45,.86);
+    for(let i=0;i<6;i++)noise('bandpass',350+i*116,.3,.12,i*.073);
+    buzz(65);burst(cx+48,Math.round(p*SH*S)+14,32,198);
+  }
+  function resetBattle(){
+    endAttack();impact=-10;flash=0;bolt=null;
+    nextAttack=p+18;
+  }
+  const spray=$('spray'),drops=spray.getContext?.('2d');
+  let fogW=0,fogH=0;
+  function sprayLayer(){
+    if(!drops||reduceMotion||!draw3D)return;
+    if(fogW!==innerWidth||fogH!==innerHeight){
+      fogW=innerWidth;fogH=innerHeight;
+      spray.width=Math.min(fogW,900);spray.height=Math.min(fogH,740);
+    }
+    const w=spray.width,h=spray.height;
+    drops.clearRect(0,0,w,h);
+    const count=36+env.rain*85+env.snow*62+(charge>=0?44:0);
+    if(env.dawn>.4)return;
+    drops.strokeStyle=env.snow>.5?'#ebf9ff93':'#acd6ee3f';
+    drops.lineWidth=env.snow>.5?1.9:.8;
+    drops.beginPath();
+    for(let j=0;j<count;j++){
+      const s=1+.27*(j%4);
+      const y=(.73*j+time*(env.snow>.5?.16:.67)*s)%1;
+      const x=(j*.381-y*.21+1)%1*w;
+      const a=y*h;drops.moveTo(x,a);
+      if(env.snow>.5)drops.lineTo(x+.9,a-1.6);
+      else drops.lineTo(x+s*1.72,a-s*8);
+    }
+    drops.stroke();
+  }
+
+  function stormEvent(dt){
+    if(mode!=='play'||p>I_END-12){
+      if(charge>=0)endAttack();
+      return;
+    }
+    if(charge<0&&p>=nextAttack&&time>hurtUntil&&(hintUntil===Infinity||time>hintUntil-.15)&&
+       !things.some(o=>['barrel','fall','raven'].includes(o.kind)&&o.q>=p-1)){
+      charge=0;nextHaz=Math.max(nextHaz,time+5.8);warning=-1;
+      tone('sine',78,46,3,.16);noise('lowpass',340,2,.3);
+    }
+    if(charge<0)return;
+    const prev=charge;charge+=dt;
+    const k=charge<2?0:charge<2.51?1:2;
+    colossus.style.opacity=String(Math.min(1,charge*1.6,Math.max(0,(4.5-charge)/1.3)));
+    if(warning!==k){
+      warning=k;danger.hidden=k===2;danger.classList.toggle('now',k===1);
+      if(k<2)danger.textContent=k?'اقفز الآن!':'استعدّ لضربة العاصفة';
+      if(k===1){tone('triangle',600,920,.24,.17);buzz(30)}
+    }
+    if(prev<2.51&&charge>=2.51){
+      smash();
+      if(jumpY<4.5&&time>hurtUntil){
+        hit('أصابتك ضربة العاصفة');shake=.46;
+        if(mode==='play')showHint('', ['اقفز عند ظهور «الآن» لتتفادى الضربة'],2.5);
+      }else{
+        tone('sine',524,1100,.4,.12);liveEl.textContent='نجوت من الصدمة';
+      }
+    }
+    if(charge>=4.5){endAttack();nextAttack=p+(stagesInterval[curStage]||50)}
+  }
+  const stagesInterval=[62,58,53,48,44,40];
+  const prologue=window.createPrologue?.({
+    muted:()=>muted,reduced:reduceMotion,sound:audioInit,rumble:noise,tone,thunder,
+    ready:skipped=>{
+      seenPrologue=true;audioInit();beginRun(selStage);startMusic();
+      if(!skipped)smash();
+    }
   });
-  againEl.addEventListener('click', toTitle);
+  playEl.addEventListener('click',()=>{
+    if(mode!=='title'||prologue?.active)return;
+    audioInit();
+    if(prologue&&(!seenPrologue||selStage===0))prologue.start();
+    else{beginRun(selStage);startMusic()}
+  });
+  againEl.addEventListener('click',toTitle);
+
 
   // Input is consumed by the simulation, so a burst of touch events cannot skip a hazard.
   let pointerDown=false, dragMode=false, downAt=0, originX=0, originY=0, lastX=0, lastY=0, lastDragMoveAt=-500, primaryId=-1;
@@ -1475,7 +1569,7 @@
     pendingDistance=Math.min(2,pendingDistance+(Math.abs(e.deltaY)+Math.abs(e.deltaX))/80);
   },{passive:false});
   window.addEventListener('keydown',e=>{
-    if(e.ctrlKey||e.metaKey||e.altKey)return;
+    if(e.ctrlKey||e.metaKey||e.altKey||prologue?.active)return;
     const key=e.key.toLowerCase();
     if(guide.open)return;
     if(mode==='title'){
@@ -1975,7 +2069,7 @@
     const topW = (camTopB + RM * TS) / S, botW = topW - H / S;
     const VX = (r, a) => cx + r * Math.sin(a - cam) * S + shx;
     const VY = (r, a, y) => camTopB - (y * S - r * Math.cos(a - cam) * TS);
-    prefetchChunk(Math.floor((camTopB + RC * TILT) / CH) + 1, 5 + Math.min(40, Math.abs(dCam) * 3));
+    if(!draw3D)prefetchChunk(Math.floor((camTopB + RC * TILT) / CH) + 1, 5 + Math.min(40, Math.abs(dCam) * 3));
 
     // كل قدم تحطّ على درجة: صوت خفيف وغبار
     const footNow = Math.floor(p + 0.5);
@@ -2028,6 +2122,8 @@
       if (chirpT <= 0) { chirpT = 2.5 + Math.random() * 4; if ((env.fly > 0.5 && env.over < 0.2) || env.dawn > 0.25) chirp(); }
     }
 
+    stormEvent(dt);
+    sprayLayer();
     // ---- العقبات والنجوم ----
     if (mode === 'play') {
       if (time > nextHaz && p > STAGE_START[runFrom] * N + 4) {
@@ -2124,9 +2220,19 @@
         }
       }
     }
-    updateWeather(dt, dCam);
-
     background();
+    if(draw3D){
+      try{
+        draw3D({p,spd,jump:jumpY,duck:duckPose,raise,lit:mode!=='dead',flash,shake:Math.max(0,shake)*3.7,env,things,st,finish:I_END,beacon:beaconGrow,strike:time-impact,attack:charge,dt,time,climbing:isClimbing});
+        if(bits.length)bits.length=0;
+        if(!reduceMotion&&time<hurtUntil)surface3D.style.opacity=String(.76+.24*Math.cos(time*19));
+        else if(surface3D.style.opacity!=='1')surface3D.style.opacity='1';
+        schedule();return;
+      }catch(err){
+        console.warn('استخدام العرض المبسّط',err);draw3D=null;viewMode();
+      }
+    }
+    updateWeather(dt, dCam);
     buf.fill(-1);material.fill(0);
     drawBase();
 

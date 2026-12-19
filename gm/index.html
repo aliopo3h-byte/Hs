@@ -3,13 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#090d2a">
-<title>صُعود | رحلة إلى المنارة</title>
-<meta name="description" content="اصعد الدرج الحلزوني واجمع النجوم لتوصل شعلة المسافر إلى قمة المنارة عبر ست مراحل.">
-<link rel="preload" href="night.webp" as="image" fetchpriority="high">
+<meta name="theme-color" content="#071319">
+<title>صُعود | غضب العاصفة</title>
+<meta name="description" content="ساعد المسافر على صعود المنارة قبل أن يحطّمها إله العاصفة.">
+<link rel="preload" href="storm.webp" as="image" fetchpriority="high">
 <link rel="preload" href="../sea/ruqaa.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="ascent.css?v=9">
-<script defer src="ascent.js?v=9"></script>
+<link rel="stylesheet" href="ascent.css?v=12">
+<script defer src="lantern.js?v=12"></script>
+<script defer src="storm.js?v=12"></script>
+<script defer src="ascent.js?v=12"></script>
 </head>
 <body class="title">
 <svg class="sheet" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -23,8 +25,10 @@
 </defs>
 </svg>
 <main id="stage" tabindex="0" role="application" aria-label="لعبة صعود. اضغط مطوّلاً للصعود، انقر للقفز، واترك الشاشة للانحناء">
-  <img id="valley" src="valley.webp" alt="">
-  <div id="weather"></div><canvas id="c"></canvas>
+  <img id="valley" src="strait.webp" alt="">
+  <img src="wrath.webp" id="colossus" alt="">
+  <div id="weather"></div><canvas id="c"></canvas><canvas id="depth" hidden></canvas>
+  <canvas id="spray" aria-hidden="true"></canvas><div class="edge"></div>
 </main>
 <div class="hud">
   <span id="floor">الطابق ٠</span>
@@ -39,25 +43,40 @@
 </div>
 <div id="start">
   <div class="vista" aria-hidden="true">
-    <img src="night.webp" alt="" fetchpriority="high">
+    <img src="storm.webp" alt="" fetchpriority="high">
     <div id="embers"></div>
   </div>
   <div class="menu">
     <div class="heading">
       <h1>صُعود</h1>
       <div class="rule" aria-hidden="true"><i></i><svg><use href="#diamond"/></svg><i></i></div>
-      <p>احمل الشعلة إلى قمّة المنارة</p>
+      <p>أشعل المنارة قبل أن يحطّمها إله العاصفة</p>
     </div>
     <div class="options">
       <p id="stagename" aria-live="polite"></p>
       <div id="stages" role="group" aria-label="اختر المرحلة"></div>
-      <button class="play" type="button" id="play"><svg aria-hidden="true"><use href="#up"/></svg>ابدأ الصعود</button>
+      <button class="play" type="button" id="play">ابدأ الصعود</button>
       <button type="button" id="how"><svg class="stroke"><use href="#pad"/></svg>طريقة اللعب</button>
       <p id="record"></p>
     </div>
   </div>
   <p class="credit">تطوير أبوالحسن عبدالهادي <bdi>42i</bdi></p>
 </div>
+<div id="danger" hidden role="status"></div>
+<section id="scene" hidden aria-label="نداء المسافر">
+  <div id="reel">
+    <video playsinline webkit-playsinline id="salute" preload="metadata" poster="vow.webp" src="salute.mp4"></video>
+    <img id="portrait" src="vow.webp" alt="المسافر يضع يده على صدره ويحييك" hidden>
+    <img id="siege" src="storm.webp" alt="إله العاصفة يرفع قبضته فوق المنارة" hidden>
+    <img id="fury" src="wrath.webp" alt="قبضة العملاق تهوي على المنارة" hidden>
+    <canvas id="rain"></canvas>
+  </div>
+  <div id="caption" aria-live="polite"></div>
+  <button type="button" id="skip">تخطّي المشهد</button>
+  <button id="carry" hidden>أكمل المشهد</button>
+  <div id="ticker"></div>
+</section>
+<audio preload="none" id="words" src="whisper.mp3"></audio>
 <div class="tools">
   <button id="mute" type="button" aria-pressed="false" aria-label="كتم الصوت">
     <svg viewBox="0 0 24 24" class="stroke" aria-hidden="true">
@@ -76,7 +95,7 @@
     <div><dt>قفز</dt><dd>انقر بسرعة أو اضغط زر القفز <kbd>Space</kbd></dd></div>
     <div><dt>انحناء</dt><dd>ارفع إصبعك لتفادي الغربان <kbd>↓</kbd></dd></div>
   </dl>
-  <p class="bonus">كل ثلاث نجوم تعيد لك شعلة مفقودة.</p>
+  <p class="bonus">عندما تظهر قبضة إله العاصفة، اقفز عند إشارة «الآن» لتتفادى الصدمة. كل ثلاث نجوم تعيد لك شعلة مفقودة.</p>
   <button type="button" class="play" id="resume">فهمت</button>
   <button type="button" id="home">العودة إلى البداية</button>
 </dialog>
