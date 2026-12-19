@@ -1,9 +1,79 @@
+// Only devices without WebGL need this worker. Let input, damage windows and
+// audio run on the game clock, while the rasterizer consumes the newest pose.
+const offThread=typeof document==='undefined'&&typeof self!=='undefined'&&typeof window==='undefined';
+const sceneScript=typeof document!=='undefined'?document.currentScript?.src:null;
+function asyncRasterizer(canvas,gapAt,reduced){
+  if(!sceneScript||typeof Worker==='undefined'||typeof OffscreenCanvas==='undefined'||
+     !OffscreenCanvas.prototype.transferToImageBitmap)return;
+  const ctx=canvas.getContext('2d',{alpha:true});
+  if(!ctx)return;
+  let worker;
+  try{worker=new Worker(sceneScript)}catch{return}
+  let pending=false,local=null,last=0;
+  const detach=()=>{
+    if(local)return;
+    worker.terminate();
+    local=buildScene(canvas,gapAt,reduced,true);
+  };
+  worker.onerror=detach;
+  worker.onmessage=({data})=>{
+    const img=data.frame;
+    if(!img){detach();return}
+    try{
+      if(canvas.width!==img.width||canvas.height!==img.height){
+        canvas.width=img.width;canvas.height=img.height;
+      }
+      ctx.clearRect(0,0,img.width,img.height);
+      ctx.drawImage(img,0,0);
+    }finally{
+      img.close();pending=false;
+    }
+  };
+  return s=>{
+    if(local)return local(s);
+    if(pending){
+      if(performance.now()-last>3500){detach();local(s)}
+      return;
+    }
+    pending=true;last=performance.now();
+    const gaps=[];
+    for(let i=Math.max(0,Math.floor(s.p)-31);i<=Math.min(s.finish,Math.floor(s.p)+32);i++)
+      if(gapAt(i))gaps.push(i);
+    const env={leaf:s.env.leaf,snow:s.env.snow,dawn:s.env.dawn};
+    try{
+      worker.postMessage({state:{...s,env},width:innerWidth,height:innerHeight,pixelRatio:devicePixelRatio,gaps,reduced});
+    }catch{detach();local(s)}
+  };
+}
+if(offThread){
+  const target=new OffscreenCanvas(1,1);
+  let render,missing,previous=0;
+  self.onmessage=({data})=>{
+    try{
+      const {state,width,height,pixelRatio,gaps,reduced}=data;
+      self.innerWidth=width;self.innerHeight=height;self.devicePixelRatio=pixelRatio;
+      missing=gaps;
+      if(!render)render=buildScene(target,i=>missing.includes(i),reduced,true);
+      const now=performance.now();
+      if(previous)state.dt=Math.min(.1,(now-previous)*.001);
+      previous=now;
+      render(state);
+      const frame=target.transferToImageBitmap();
+      self.postMessage({frame},[frame]);
+    }catch{self.postMessage({failed:true})}
+  };
+}else window.lanternScene=buildScene;
+
 // The stairway is built in a camera-relative frame to avoid precision drift near the summit.
-window.lanternScene = function(canvas, gapAt, reduced) {
-  const gl=canvas.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:true,powerPreference:'high-performance'});
+function buildScene(canvas, gapAt, reduced, direct=false) {
+  const gl=direct?null:canvas.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:true,powerPreference:'high-performance'});
+  if(!gl&&!direct){
+    const draw=asyncRasterizer(canvas,gapAt,reduced);
+    if(draw)return draw;
+  }
   const soft=gl?null:softwareView(canvas);
   if(!gl&&!soft)return null;
-  let U={},array=new Float32Array(78000*12);
+  let U={},array=new Float32Array((gl?143000:87000)*12);
   let lost=false;
   canvas.addEventListener('webglcontextlost',()=>{lost=true});
   const vert=`
@@ -18,7 +88,7 @@ window.lanternScene = function(canvas, gapAt, reduced) {
     void main(){
       vec3 r=p-eye;
       float z=dot(r,forward);
-      gl_Position=vec4(dot(right,r)*lens.x,dot(up,r)*lens.y,z*1.005-1.4,z);
+      gl_Position=vec4(dot(right,r)*lens.x,dot(up,r)*lens.y,z*1.002-1.4,z);
       pos=p;N=n;C=color;coord=uv;m=kind;
     }`;
   const frag=`
@@ -32,25 +102,40 @@ window.lanternScene = function(canvas, gapAt, reduced) {
     uniform vec3 climate;
     uniform float lamp;
     void main(){
-      if(m>4.5){
+      if(m>4.5&&m<5.5){
         float d=length(coord);
         float a=max(0.,1.-d);
         gl_FragColor=vec4(C*a*a,0.);
         return;
       }
-      if(m>3.5){gl_FragColor=vec4(C,1.);return;}
+      if(m>8.5){
+        float a=smoothstep(-72.,-14.,pos.y);
+        gl_FragColor=vec4(C*a,a);return;
+      }
+      if(m>3.5&&m<4.5){gl_FragColor=vec4(C,1.);return;}
       vec3 normal=normalize(N);
       vec3 view=normalize(eye-pos);
       if(dot(view,normal)<0.) normal=-normal;
       vec3 col=C;
       float gloss=0.095;
-      if(m<1.5){
+      float grain=.5;
+      if(m>5.5){
+        vec3 vein=texture2D(rock,coord).rgb;
+        float chips=texture2D(rock,coord*2.94).g;
+        grain=clamp((vein.g*.71+chips*.29-.29)*3.+.33,0.,1.);
+        float detail=texture2D(rock,coord+vec2(.0026,.0008)).g-vein.g;
+        vec3 bits=vec3(vein.g-chips,detail,vein.r-chips);
+        normal=normalize(normal+bits*(m>7.5?1.1:.72));
+        gloss=m>6.5&&m<7.5?.84:.27;
+        col*=.53+grain*1.06;
+        if(m>7.5)col*=.73+.51*grain;
+      }else if(m<1.5){
         vec3 tx=texture2D(rock,coord).rgb;
         float l=dot(tx,vec3(.3,.5,.2));
         float relief=texture2D(rock,coord+vec2(.0018,.0016)).g-l;
         normal=normalize(normal+vec3(-.64,.87,.3)*clamp(relief*2.7,-.42,.42));
         col*=mix(tx*1.85,vec3(.68),.08);
-        gloss+=max(0.,l-.22)*.44;
+        gloss+=max(0.,l-.22)*.74;
         if(m<.5){
           float veg=smoothstep(.28,.62,l+sin(pos.y*.14)*.13+cos(coord.x*22.)*.17);
           col*=mix(vec3(1),vec3(.46,.85,.36),climate.x*veg);
@@ -59,7 +144,7 @@ window.lanternScene = function(canvas, gapAt, reduced) {
         }
       }else{
         col*=.62+1.01*texture2D(rock,coord).r;
-        gloss=m>2.5?.72:.065;
+        gloss=m>2.5?.74:.155;
       }
       vec3 sun=normalize(vec3(.42,.68,-.58));
       vec3 sky=mix(vec3(.52,.73,.86),vec3(1.,.77,.55),climate.z);
@@ -72,6 +157,9 @@ window.lanternScene = function(canvas, gapAt, reduced) {
       float rim=pow(1.-max(0.,dot(normal,view)),3.);
       vec3 warm=vec3(1.,.435,.13);
       vec3 rgb=col*sky*(hemi+light.y*.42)+sky*gloss*(glint+.2*rim);
+      vec3 moon=normalize(vec3(-.87,.46,.63));
+      float wet=pow(max(0.,dot(normal,normalize(moon+view))),18.);
+      rgb+=sky*(.28*gloss*wet+col*(.17*max(0.,dot(normal,moon))+.22*rim));
       rgb+=warm*fire*(col*(.52+1.4*max(0.,dot(normal,dir)))+gloss*pow(max(0.,dot(normal,normalize(dir+view))),16.));
       rgb+=vec3(1.,.58,.18)*lamp/(1.+dot(pos-vec3(0,30,0),pos-vec3(0,30,0))*.0015);
       if(m<1.5){
@@ -79,9 +167,25 @@ window.lanternScene = function(canvas, gapAt, reduced) {
         rgb*=1.-.66*exp(-dot(foot,foot))*max(0.,normal.y)*light.w;
         rgb*=.84+.16*smoothstep(44.,50.,length(pos.xz));
       }
-      float fog=smoothstep(65.,205.,length(pos-eye))*.86;
+      if(m>5.5){
+        vec3 key=normalize(vec3(.84,.5,.31));
+        float spec=pow(max(0.,dot(normal,normalize(key+view))),14.);
+        rgb+=vec3(.46,.79,1.)*(.54*rim+.84*spec)*gloss*(.24+grain);
+        rgb+=col*vec3(1.,.65,.28)*.51*max(0.,dot(normal,normalize(vec3(-.94,.13,.3))));
+        rgb+=sky*max(0.,normal.y)*.08*grain;
+      }
+      vec3 d=pos-vec3(31.,23.,37.);
+      rgb+=vec3(1.,.33,.045)*light.z*1.7/(1.+dot(d,d)*.007);
+      float fog=smoothstep(116.,360.,length(pos-eye))*.64;
       rgb=mix(rgb,sky*vec3(.24,.32,.36),fog);
-      gl_FragColor=vec4(rgb,1.);
+      // Wind-blown salt mist hides the lower body where it meets the ocean.
+      float a=1.;
+      if(m>5.5){
+        float level=pos.y+4.*sin(pos.x*.12)+grain*5.;
+        a=smoothstep(-84.,-17.,level);
+        rgb=mix(sky*vec3(.32,.48,.55),rgb,smoothstep(-74.,7.,level));
+      }
+      gl_FragColor=vec4(rgb*a,a);
     }`;
   if(gl){
   const program=gl.createProgram();
@@ -136,6 +240,7 @@ window.lanternScene = function(canvas, gapAt, reduced) {
   }
   // Lathed parts in an arbitrary local basis: limbs, bronze bands, spires and beams.
   function rod(a,b,r,s,col,m=2,segments=8,cap=false){
+    if(soft)segments=min(segments,segments>12?8:5);
     const D=unit(sub(b,a)),A=unit(cross(D,abs(D[1])<.94?Y:Z)),B=cross(D,A);
     let n=A,base=add(a,A,r),tip=add(b,A,s);
     for(let i=1;i<=segments;i++){
@@ -146,6 +251,7 @@ window.lanternScene = function(canvas, gapAt, reduced) {
     }
   }
   function ball(p,w,h,d,col,m=2,sides=9,layers=6){
+    if(soft){sides=min(sides,w>9?8:5);layers=min(layers,w>9?5:3)}
     let prev=[];
     for(let j=0;j<=layers;j++){
       let cur=[],y=j/layers*PI-PI/2;
@@ -178,8 +284,8 @@ window.lanternScene = function(canvas, gapAt, reduced) {
       const a=i*tau/48-angle,b=a+tau/48;
       const lo=max(-127,base-3),hi=min(135,top);
       const na=ring(a,0,1),nb=ring(b,0,1);
-      if(hi>lo)for(let low=lo;low<hi;low+=gl?300:21){
-        const high=min(hi,low+(gl?300:21));
+      if(hi>lo)for(let low=lo;low<hi;low+=gl?300:35){
+        const high=min(hi,low+(gl?300:35));
         face(ring(a,low,44),ring(b,low,44),ring(b,high,44),ring(a,high,44),white,0,i/16,-(low-base)/96,1/16,(low-high)/96,na,nb);
       }
       if(base>-105){
@@ -236,7 +342,7 @@ window.lanternScene = function(canvas, gapAt, reduced) {
       rod(point(-4.8,0,.1),point(4.8,0,.1),1.15,1.15,marble,1,6,true);
       halos.push([point(0,7,2),13,[.56,.19,.035]]);
       if(st===1){
-        for(let i=0;i<4;i++)for(let k=0;k<13;k++){
+        for(let i=0;i<4;i+=soft?2:1)for(let k=0;k<13;k+=soft?2:1){
           const q=point((i%2?1:-1)*(5.3+i*.7)+sin(k)*.5,14-k*1.8-i,.32);
           ball(q,.72,1.5,.65,[.12,.32,.09],2,4,3);
         }
@@ -414,45 +520,278 @@ window.lanternScene = function(canvas, gapAt, reduced) {
       }
     }
   }
-  // The arm is real geometry in the same depth buffer as the landing.
-  // Lead with the knuckles, recoil on contact, then pull the elbow back.
-  function strikeArm(t){
-    if(t<-.66||t>1.22||reduced)return;
-    const out=t<0?(-t/.66)**1.9:(t/1.22)**1.5;
-    const kick=t<0?0:5*sin(t*12)*Math.exp(-t*5);
-    const base=[25+41*out,25+100*out+kick,52+40*out+kick];
-    const fore=unit([.88,.47+out*.57,.67]);
-    const at=(x,y,z)=>add(base,[x,y,z]);
-    const slate=[.185,.238,.242],lightRock=[.27,.31,.31],cuff=[.36,.225,.115];
-    const knuckle=at(-1,-3,0), wrist=add(base,fore,16);
-    rod(base,add(base,fore,117),10.4,21,slate,2,14);
-    ball(base,11.1,11,11.3,slate,2,14,10);
-    for(let i=0;i<4;i++){
-      const z=(i-1.5)*5.7;
-      const d=add(knuckle,[-9-.32*z,i===3?1.3:0,z+1.4]);
-      const first=add(d,[3,8,1.5]),tip=add(d,[6,-4.6,-1]);
-      ball(d,4.1,5.3,3.72,lightRock,2,9,7);
-      rod(d,first,3.87,3.36,slate,2,9);
-      ball(first,4.42,4.48,3.45,slate,2);
-      rod(d,tip,3.79,3.05,slate,2,10);
-      ball(tip,3.5,3.5,3.24,iron,2);
-      for(let j=0;j<2;j++){
-        const v=add(d,[-3.86,.45+j,.22]);
-        rod(v,add(v,[.28,.25,1.55]),.072,.04,glow,4,4);
+  // The Warden. Local space faces +Z, with the center of the eyes at y=0.
+  // Bake the rigid parts once, then skin them into the same depth buffer as the stairs.
+  const basalt=[.34,.345,.32], pewter=[.41,.425,.41],mane=[.101,.121,.14];
+  const brass=[.91,.56,.236],oxide=[.36,.21,.096],flare=[1,.71,.19];
+  const ease=(a,b,t)=>{const k=min(1,max(0,(t-a)/(b-a)));return k*k*(3-2*k)};
+  const parts={};
+  function bake(name,sculpt){
+    const start=idx;
+    sculpt();
+    const mesh=parts[name]=array.slice(start,idx);
+    for(let j=0;j<mesh.length;j+=12){
+      if(mesh[j+11]===4){mesh[j+11]=9;continue}
+      // Object-space texture coordinates stay on a rigid piece during a swing.
+      const hair=name==='head'&&mesh[j+6]<.23&&mesh[j+11]===2;
+      mesh[j+11]=hair?8:mesh[j+11]===3?7:6;
+      mesh[j+9]=(mesh[j]+mesh[j+2]*.30)*(hair?.067:.016);
+      mesh[j+10]=(mesh[j+1]+mesh[j+2]*.38)*(hair?.0047:.016);
+    }
+    idx=start;
+  }
+  function basis(front){
+    const z=unit(front),x=unit(cross(Y,z)),y=cross(z,x);
+    return [x,y,z];
+  }
+  function pose(mesh,o,[x,y,z],s=1){
+    const a=parts[mesh];
+    const local=(i,j,k)=>add(add(add(o,x,s*i),y,s*j),z,s*k);
+    for(let i=0;i<a.length;i+=12){
+      for(let j=0;j<3;j++){
+        array[idx+j]=o[j]+s*(x[j]*a[i]+y[j]*a[i+1]+z[j]*a[i+2]);
+        array[idx+3+j]=x[j]*a[i+3]+y[j]*a[i+4]+z[j]*a[i+5];
+      }
+      for(let j=6;j<12;j++)array[idx+j]=a[i+j];
+      idx+=12;
+    }
+    return local;
+  }
+  function curl(path,r,col,mat=2,n=gl?6:4){
+    let prev;
+    for(let j=0;j<path.length;j++){
+      const axis=unit(sub(path[min(path.length-1,j+1)],path[max(0,j-1)]));
+      const A=unit(cross(axis,Z)),B=cross(axis,A),row=[];
+      for(let i=0;i<=n;i++){
+        const theta=tau*i/n,N=add(mul(A,cos(theta)),B,sin(theta));
+        row.push(add(path[j],N,r[j]));
+        if(i&&prev)face(prev[i-1],prev[i],row[i],row[i-1],col,mat,i/n*.33,j*.06,.33/n,.06);
+      }
+      prev=row;
+    }
+  }
+  function carveHead(){
+    // Hollow temples and eye sockets, high cheekbones, pronounced jaw.
+    const rings=[[-21,6,10,4],[-18,12,14,3],[-12,16.5,15,2],[-7,18.5,16,1],
+      [-3,19.5,18,0],[0,19,16.8,0],[3,19,19,0],[7,20,18.5,0],[14,19,17,0],[21,14,13,-1],[24,4,4,-1]];
+    let row;
+    const steps=gl?40:20;
+    for(const [y,w,d,z] of rings){
+      const prev=row;row=[];
+      for(let i=0;i<=steps;i++){
+        const a=tau*i/steps,k=abs(sin(a)),f=max(0,cos(a));
+        const eye=(y===0?3.6:y===-3?.93:0)*Math.exp(-((k-.42)**2)/.068)*f;
+        const p=[w*sin(a),y+f*k*(y>=0?3:1),z+d*cos(a)-eye+f*k*2];
+        row.push(p);
+        if(prev&&i)face(prev[i-1],prev[i],p,row[i-1],y===0?mul(basalt,.68):basalt,2,i/steps*2,y/57,2/steps,.085);
       }
     }
-    rod(at(7,3,10),at(-3,-6,11),4.4,3.55,slate,2,12);
-    ball(at(-2,-6,11),4.8,4.1,4.4,slate,2);
-    rod(wrist,add(wrist,fore,17),13.6,16.2,cuff,3,18,true);
-    for(let i of [0,1.9,8,15.5,17]){
-      rod(add(wrist,fore,i),add(wrist,fore,i+.71),13.85+.15*i,13.85+.15*i,metal,3,20,true);
+    const shadow=[.036,.033,.034];
+    for(const side of [-1,1]){
+      const S=(x,y,z)=>[side*x,y,z];
+      const line=(points,r,c,m,n)=>curl(points.map(v=>S(...v)),r,c,m,n);
+      ball(S(18.9,-2,-1),3.1,7,4,basalt,2,7,4);
+      // Sunken lids and hot amber irises under sloping brows.
+      line([[2,.3,17],[6,.8,16.6],[11,1.9,14.9],[15,2.3,11.9]],[.1,3.2,2.8,.1],shadow);
+      line([[3,.1,19],[6,.04,19.3],[9,.76,18.3],[13.5,2.2,15.2]],[.1,1.03,1.08,.1],flare,4);
+      ball(S(7.4,.5,19),1.19,1.13,1.21,[1,.98,.72],4,7,4);
+      line([[.6,2.3,18.3],[5,3.1,19.4],[10,5.2,17.7],[14.5,6,14],[18,5,7]],[1,2.6,2.9,2,.1],pewter);
+      line([[1,1.75,20.4],[6,2.5,21.2],[12,4.7,18.2],[17,5,12]],[.48,1.38,1.35,.15],mane);
+      line([[3,-1.7,18.3],[8,-1.93,17.2],[13,-.6,15],[17,1,10]],[.35,1.2,.87,.02],pewter);
+      face(S(0,5,19),S(2.1,4,19.1),S(4.35,-7.8,19.4),S(0,-6.7,25.4),pewter);
+      face(S(2.1,4,19.1),S(5.6,-6,17),S(4.35,-7.8,19.4),null,basalt);
+      face(S(0,-6.7,25.4),S(4.35,-7.8,19.4),S(0,-8.9,21),null,iron);
+      ball(S(3.25,-6.7,19.6),2.7,1.9,2.17,basalt,2,7,4);
+      line([[4,-4,18.4],[10,-4.8,16.9],[16,-2.5,12.2]],[.15,1.25,.1],pewter);
+      // Fissures follow the planes of the cheeks and temples.
+      line([[12,-.4,16],[11.3,-3,16.5],[12.6,-4.6,14.5],[10,-8,15.4]],[.23,.33,.18,.01],glow,4,4);
+      for(let i=0;i<(gl?11:7);i++){
+        const a=i*(gl ? .32:.46),k=rand(i+5*side),w=19+2*k;
+        const x=w*cos(a*.51),z=9-27*sin(a*.54);
+        if(gl)for(let j=0;j<5;j++){
+          const u=rand(i*9+j*3+side),r=u*5;
+          line([[x*.83,15,z*.64],[x+3+r,9,z+2],[x+2+r,-6,z+4],[x+11+r,-13,z+.53],
+           [x+12+6*k,-17-k*8-r,z+6],[x+24+16*k+side*17,-22-13*k+10*side-r,z+1.5]],
+           [1.3,1.91,1.43,1.32,.82,.01],mul(mane,.63+1.39*u),2,4);
+        }
+        line([[x*.85,15,z*.65],[x+3,7,z],[x+6,-6,z+1],
+          [x+9+k*7,-13,z-3],[x+11+6*k,-21-k*8,z+4],[x+23+14*k+side*15,-23-15*k+10*side,z-9]],
+          [2,5.1,4,3.5,2.76,.01],mul(mane,.55+1.28*k));
+      }
+      for(let j=0;j<4;j++){
+        line([[1,-9+j*.18,20],[6,-8-j*.78,20-j*.1],[11,-11-j,18-j],[14,-18-j*2,16-j*2]],
+             [1.1,1.65,1.7,.06],mul(mane,1.64-j*.26));
+      }
     }
-    if(t>=0&&t<.52){
-      const radius=t*80;
-      for(let j=0;j<18;j++){
-        const a=j*tau/18,b=(j+1)*tau/18;
-        const pt=k=>add([0,2.4,53],ring(k,0,radius));
-        rod(pt(a),pt(b),.38,.34,glow,4,4);
+    ball([0,-13,17.4],9,2.2,2.4,shadow,2,9,4);
+    rod([-5.4,-12.6,19.3],[5.4,-12.6,19.3],.5,.5,[.6,.56,.41],2,5);
+    for(let i=-9;i<=9;i+=soft?2:1){
+      const x=i*2.1,k=rand(i+21),d=abs(x),z=19-.034*x*x,h=42+7*k-d*.75;
+      curl([[x,-8-d*.13,z-4],[x*1.06,-15,z+1.5],[x*.89-2+k*4,-23,z+3],
+        [x*1.04+3,-h*.78,z+2+k*5],[x*.9+7,-h,z+4-k*5]],
+        [1.86,3.08,2.75,2.3,.01],mul(mane,.54+1.38*k));
+      if(gl){
+        for(let j=0;j<3;j++){
+          const q=rand(91+i*5+j),o=(j-1)*1.49,b=2.4+q*2;
+          curl([[x+o,-13,z+1],[x+o-1,-18,z+4],[x+o+q*3,-23,z+5.1],
+                [x+o*.82+5*q-1,-h*.73,z+4.3+k*5],[x+5+q*4,-h-b,z+4.7-k*5]],
+                [1.1,1.21,.98,.65,.015],mul(mane,.49+q*1.75),2,4);
+        }
+      }
+      if(i%4===0)rod([x*.91,-22,z+3],[x*.91+.4,-24,z+3],3.25,3.14,metal,3,8);
+    }
+    // Hammered circlet with inset stones and broken, unequal tines.
+    for(const [y,h,r,c] of [[10,9,21.7,oxide],[9.6,1.5,22.4,brass],[12,.5,22.1,metal],[17,1.9,22.6,brass]])
+      rod([0,y,0],[0,y+h,0],r,r+.21,c,3,28);
+    for(let j=-5;j<=5;j++){
+      const a=j*.332;
+      const base=ring(a,13,22),upper=ring(a,18.5,22.6),peak=ring(a,20+(j===0?13:j%2===0?9:rand(j)*5),25.5);
+      const L=ring(a-.16,17.3,22),R=ring(a+.16,17.3,22),M=ring(a,18,24.4);
+      face(L,peak,M,null,metal,3);face(R,M,peak,null,brass,3);
+      face(L,M,base,null,oxide,3);face(M,R,base,null,metal,3);
+      rod(base,upper,.62,.61,brass,3,5);
+      ball(ring(a,13.9,22.1),1,1,1,metal,3,5,3);
+    }
+    const gem=[0,13,24];
+    for(const d of [-1,1]){
+      face([0,19,24],[d*3.45,13,23],[0,5,22],gem,brass,3);
+      face([0,16.7,24.5],[d*1.45,13,24.3],[0,8.8,23.5],[0,13,25],glow,4);
+    }
+  }
+  function carveBody(){
+    const n=gl?20:9;
+    rod([0,-20,-7],[0,44,5],24,17,basalt,2,n);
+    rod([0,-217,-17],[0,-48,-5],43,53,iron,2,n);
+    ball([0,-34,-4],58,56,31,basalt,2,n,9);
+    for(const d of [-1,1]){
+      ball([d*25,-12,14],28,18,14,basalt,2,n,7);
+      rod([d*7,15,1],[d*54,-4,0],16,19,basalt,2,13);
+      curl([[d*51,10,6],[d*32,-8,27],[d*15,-26,29],[0,-38,30]],[7,5,5,4],iron,3);
+      curl([[d*51,12,9],[d*32,-6,30],[d*15,-24,32],[0,-36,33]],[1,.75,.77,.9],brass,3);
+      for(let i=0;i<5;i++){
+        const p=[d*(7+9*i),-31+i*9,32-1.15*i];
+        ball(p,2.3,2.6,1.7,metal,3,7,4);
+      }
+    }
+    rod([0,-37,28],[0,-37,33],9,9,metal,3,8,true);
+    rod([0,-37,33],[0,-37,34],7.4,7.4,iron,3,8,true);
+    face([0,-30,35],[3,-37,35],[0,-44,35],[-3,-37,35],glow,4);
+  }
+  function carveFist(){
+    ball([0,0,0],14,11.5,11.3,basalt,2,12,8);
+    for(let j=0;j<4;j++){
+      const x=(j-1.5)*6.65,y=6-abs(x)*.21,z=9.3-abs(x)*.21;
+      const joint=[x,y,z],mid=[x-.31,-2,z+.66],tip=[x-.6,-7.3,z-2.4];
+      rod([x*.69,y,-7],joint,3.45,4.22,basalt,2,8);
+      ball(joint,3.88,4.6,4.6,pewter,2,8,5);
+      rod(joint,mid,3.93,3.37,basalt);
+      ball(mid,3.69,3.38,3.8,basalt,2,8,5);
+      rod(mid,tip,3.4,3,basalt);
+      ball(tip,3.6,3.32,3.5,iron,2,8,4);
+      curl([[x-1,y+3,z+3],[x+.51,y+.4,z+4.57],[x-.17,y-.77,z+4.7],[x+1,y-3,z+3.6]],
+          [.045,.19,.15,.03],glow,4,4);
+    }
+    curl([[12,2,-3],[13,-6,2],[8,-9.8,7],[1,-10,7]],[4.2,5.3,4,3],basalt,2,9);
+    ball([1,-10,7],4,3.72,4,pewter,2,8,4);
+  }
+  function arm(root,end,pole,scale){
+    const axis=unit(sub(end,root));
+    const side=unit(cross(axis,cross(pole,axis)));
+    const len=Math.hypot(...sub(end,root))*.5;
+    const bend=sqrt(max(36,(76*scale)**2-len*len));
+    const elbow=add(mix(root,end,.47),side,bend);
+    const wrist=mix(end,elbow,.17), fore=unit(sub(end,elbow));
+    const muscle=mul(basalt,.86),n=gl?14:8;
+    ball(root,24*scale,23*scale,25*scale,muscle,6,n,7);
+    rod(root,elbow,20*scale,13*scale,basalt,6,n);
+    ball(elbow,15*scale,15*scale,15*scale,muscle,6,n,6);
+    rod(elbow,wrist,16*scale,10.6*scale,basalt,6,n);
+    const at=h=>add(end,fore,-h*scale);
+    rod(at(42),at(12.2),16.7*scale,12*scale,oxide,7,n,true);
+    rod(at(39),at(16),16.6*scale,13.1*scale,iron,7,n);
+    for(const f of [12,15.4,26,36,41]){
+      const r=(11.04+f*.155)*scale;
+      rod(at(f+1.5),at(f),r+.2,r,metal,7,n,true);
+    }
+    const frame=basis(fore);
+    for(let i=0;i<8;i++){
+      const radial=add(mul(frame[0],cos(i*.7854)),frame[1],sin(i*.7854));
+      rod(add(at(17),radial,13.3*scale),add(at(40),radial,16.8*scale),.48,.68,brass,7,4);
+    }
+    rod(wrist,end,10.6*scale,9*scale,basalt,6,n);
+    pose('hand',end,frame,scale);
+  }
+  function warden(t,aspect,slim,lens,remaining){
+    if(!parts.head){
+      bake('head',carveHead);bake('body',carveBody);bake('hand',carveFist);
+    }
+    const rise=ease(0,1.23,t)*(1-ease(3.11,4.5,t));
+    const load=ease(.53,1.99,t)*(1-ease(2.04,2.51,t));
+    const swing=ease(2.06,2.51,t)**2*(1-ease(2.68,3.89,t));
+    const recoil=ease(2.51,2.71,t)*(1-ease(2.71,3.42,t));
+    const pulse=reduced?0:sin(clock*1.71);
+    // Anchor to the masonry's coordinate system, independent of jumping and camera shake.
+    const D=275-rise*66-swing*13;
+    const gap=D/lens,drift=gap*min(1.88,aspect)*(.52+.05*rise)+4*load;
+    const pitch=gap*(.18+.276*rise-.085*swing+.038*load)+1.68*pulse-210*ease(14,3,remaining);
+    const out=unit([.6+.07*slim,-.14,-.8+.07*slim]);
+    const side=unit(cross(out,Y)),vertical=cross(side,out);
+    const origin=[-43-11*slim,35,132-7*slim];
+    const center=add(add(add(origin,out,D),side,drift),vertical,pitch);
+    const scale=1.09+.095*slim;
+    const dir=unit([-.79-.13*load,-.105-.11*rise-.124*swing+.037*pulse,
+      .57-.16*load-.31*swing+.07*slim+(reduced?0:.054*sin(clock*.98))]);
+    const bodydir=unit([-.8-.15*load,0,.55-.38*load+.36*swing]);
+    const chest=add(add(center,bodydir,-18*scale),Y,(-49+.7*pulse)*scale);
+    const torso=pose('body',chest,basis(bodydir),scale);
+    const head=pose('head',center,basis(dir),scale);
+    if(remaining>9)for(let i of [-1,1]){
+      halos.push([head(i*7.5,.4,21),10+3*rise,[.83,.22,.018]]);
+    }
+    if(!rise&&center[1]<-36)return;
+    const left=torso(-54,-2,0),right=torso(54,load*9+2,4);
+    // The free hand wraps around the far flank. A separate elbow pole controls each arm.
+    const brace=mix(torso(-62,-63,67),[44,-12,-30],rise);
+    if(gl||rise>.03)arm(left,brace,[-.2,-.95,-.8],scale);
+    const cocked=add(add(add(origin,out,154+load*19),side,min(aspect,1.96)*154/lens*(.77+load*.14)),vertical,(-.4+.51*load)*154/lens);
+    const start=mix(torso(61,-62,58),cocked,rise);
+    const contact=[42+recoil*6,24+recoil*3,35+recoil*2];
+    const fist=mix(start,contact,swing);
+    if(gl||rise>.03)arm(right,fist,[.45,-.49+load*.51,1],scale);
+    if(!reduced&&load>.72){
+      // Branching electrical discharge rides the gauntlet during the backswing.
+      for(let i=0;i<4;i++){
+        let last=add(fist,[11,3,4]);
+        for(let j=1;j<=9;j++){
+          const k=i*55+j+floor(t*9)*421;
+          const next=add(fist,[j*3+rand(k)*6,j*2+i*4+rand(k+4)*10-4,8-j*1.3+rand(k+2)*10]);
+          rod(last,next,.3-j*.024,.22-.019*j,[.68,.88,1],4,4);
+          last=next;
+        }
+      }
+    }
+    if(t>2.34&&t<3.09){
+      const hot=ease(2.34,2.51,t)*(1-ease(2.51,3.09,t));
+      halos.push([[32,24,45],26,mul([.76,.25,.046],hot)]);
+    }
+  }
+  function fracture(t){
+    if(t<0||t>2.45)return;
+    const energy=(1-ease(.21,2.45,t));
+    const color=mix([.065,.047,.032],glow,energy);
+    for(let k=0;k<9;k++){
+      const a=k*tau/9;
+      let prev=ring(.74,23,44.32);
+      for(let j=1;j<9;j++){
+        const n=rand(k*17+j)*3;
+        const pt=ring(.74+(.095*j+.02*n)*cos(a),23+(j*4+n)*sin(a),44.32);
+        rod(prev,pt,.63-.069*j,.58-.068*j,color,4,4);prev=pt;
+      }
+    }
+    if(t<.52&&!reduced){
+      for(let j=0;j<22;j++){
+        const pt=k=>add([15,2.4,53],ring(k*tau/22,0,t*99));
+        rod(pt(j),pt(j+1),.37,.31,glow,4,4);
       }
     }
   }
@@ -463,11 +802,11 @@ window.lanternScene = function(canvas, gapAt, reduced) {
     const {p,spd,jump,duck,raise,lit,flash,shake,env,things,st,finish,beacon,strike,dt}=s;
     if(dt>.028)slow++;else slow=max(0,slow-1);
     if(dt<.019)fast++;else fast=0;
-    if(slow>32&&res>.65){res*=.8;slow=0;vw=0}
+    if((slow>17||(soft&&dt>.06&&slow>2))&&res>(gl ? .7:.64)){res*=.8;slow=0;vw=0}
     if(fast>210&&res<1){res=min(1,res/.8);fast=0;vw=0}
     if(vw!==innerWidth||vh!==innerHeight){
       vw=innerWidth;vh=innerHeight;
-      const density=min(devicePixelRatio||1,1.75,sqrt((gl?1250000:225000)/(vw*vh)))*res;
+      const density=min(devicePixelRatio||1,1.75,sqrt((gl?1550000:202000)/(vw*vh)))*res;
       canvas.width=Math.round(vw*density);canvas.height=Math.round(vh*density);
       gl?.viewport(0,0,canvas.width,canvas.height);
     }
@@ -475,8 +814,9 @@ window.lanternScene = function(canvas, gapAt, reduced) {
     clock=s.time;idx=0;halos.length=0;
     const bounce=reduced?0:.19*sin(2*p*PI)*min(1,spd/4);
     const tremor=reduced?0:shake;
-    const eye=[-33-9*slim-24*end,30+bounce+jump*.58+3*end+sin(clock*75)*tremor,114-6*slim+11*end];
-    const focus=[7-3*slim,17+jump*.72+end*6+sin(clock*58)*tremor,55-27*end];
+    const action=reduced?0:ease(0,1.65,s.attack)*(1-ease(2.9,4.45,s.attack));
+    const eye=[-43-11*slim-19*end-5*action,35+bounce+jump*.51+3*end+sin(clock*75)*tremor,132-7*slim+10*end+6*action];
+    const focus=[13-4*slim+action*4,20+3*action+jump*.62+end*6+sin(clock*58)*tremor,56-27*end];
     const forward=unit(sub(focus,eye)),right=unit(cross(forward,Y)),up=cross(right,forward);
     const lens=1/Math.tan((51+slim*22+6*end)*PI/360);
     if(gl){
@@ -489,21 +829,33 @@ window.lanternScene = function(canvas, gapAt, reduced) {
     architecture(p,finish,beacon,st);
     const torch=traveler(p,spd,jump,duck,raise,s.climbing,lit);
     obstacles(p,things);
-    if(s.attack>=0)strikeArm(s.attack-2.51);
+    if(p<finish-3)warden(s.attack,aspect,slim,lens,finish-p);
+    fracture(strike);
     const glowLevel=lit?1.46+(reduced?0:.09*sin(clock*13)):.015;
-    if(gl){gl.uniform3fv(U.torch,torch);gl.uniform4f(U.light,glowLevel,flash,0,1-min(1,jump/10));}
+    if(gl){gl.uniform3fv(U.torch,torch);gl.uniform4f(U.light,glowLevel,flash,strike>=0?max(0,.78-strike*1.17):0,1-min(1,jump/10));}
     if(!reduced){
       if(strike>=0&&strike<2.5){
+        for(let i=0;i<(soft?20:46)&&strike<.93;i++){
+          const life=strike+rand(i)*.08;
+          const v=[rand(i+45)*71-39,rand(i+15)*68-21,rand(i*3)*58+9];
+          const q=add(add([30,24,39],v,life),Y,-41*life*life);
+          const fade=1-ease(.18,.87,life);
+          rod(q,add(q,v,.051*fade),.155*fade,.035,i%5?glow:core,4,3);
+        }
         // Impact launches stones out of the wall, then gravity pulls them below the stairs.
-        for(let i=1;i<=44;i++){
+        for(let i=1;i<=(soft?23:44);i++){
           const t=max(0,strike-rand(i+8)*.2),k=rand(i+55);
-          const a=ring((i%5)*.22,12+k*14,45);
-          const pt=add(a,[(rand(i)-.5)*64*t,(k*65+5)*t-56*t*t,t*(16+37*rand(i+6))]);
+          const a=ring(.26+rand(i+31)*.51,14+k*17,45.5);
+          const pt=add(a,[(rand(i)-.62)*72*t,(k*62+6)*t-61*t*t,t*(16+42*rand(i+6))]);
           const r=.3+rand(i+1)*2.5;
-          if(t>0)ball(pt,r,r*.68,r*.8,marble,1,5,3);
+          if(t>0&&pt[1]>-87){
+            const axis=unit([cos(i+7*t),sin(i*9+t*17),sin(i+t*7)]);
+            const a=add(pt,axis,-r),b=add(pt,axis,r*.84);
+            rod(a,b,r*.58,r*.92,marble,1,4,true);
+          }
         }
       }
-      for(let i=0;i<30&&lit;i++){
+      for(let i=0;i<(soft?12:30)&&lit;i++){
         const t=(clock*.92+rand(i))%1,loc=add(torch,[-t*(5+rand(i)*11),2+t*14-t*t*5,sin(i+clock*3)*t*2]);
         rod(loc,add(loc,Y,.45),.06,.02,glow,4,3);
       }
@@ -538,15 +890,20 @@ function softwareView(canvas){
   const {min,max,abs,ceil,floor,sqrt}=Math;
   let w,h,pixels,frame,zbuffer;
   const gray=new Uint8Array(512*512).fill(100);
-  const image=new Image();
-  image.onload=()=>{
-    const temp=document.createElement('canvas');
+  function sample(image){
+    const temp=offThread?new OffscreenCanvas(512,512):document.createElement('canvas');
     temp.width=temp.height=512;
     const tc=temp.getContext('2d');tc.drawImage(image,0,0,512,512);
     const px=tc.getImageData(0,0,512,512).data;
     for(let j=0;j<gray.length;j++)gray[j]=px[j*4+1];
   };
-  image.src='basalt.webp';
+  if(offThread){
+    fetch('basalt.webp').then(r=>r.blob()).then(b=>createImageBitmap(b)).then(img=>{
+      sample(img);img.close();
+    }).catch(()=>{}); // Keep the neutral stone ramp on decode failure.
+  }else{
+    const image=new Image();image.onload=()=>sample(image);image.src='basalt.webp';
+  }
   const pack=(r,g,b)=>0xff000000|(min(255,r)|0)|((min(255,g)|0)<<8)|((min(255,b)|0)<<16);
   const out=new Float32Array(8*3);
   return function render(data,count,eye,right,up,dir,lens,torch,fire,env,flash,halos){
@@ -559,7 +916,7 @@ function softwareView(canvas){
     const ex=eye[0],ey=eye[1],ez=eye[2];
     const skyR=.57+env.dawn*.4,skyG=.76+env.dawn*.1,skyB=.86-env.dawn*.21;
     for(let a=0;a<count*12;a+=36){
-      const mode=data[a+11],tex=mode<3.5;
+      const mode=data[a+11],tex=mode<3.5||(mode>5.5&&mode<8.5);
       let skip=false;
       for(let i=a,k=0;k<24;k+=8,i+=12){
         const x=data[i],y=data[i+1],z=data[i+2],dx=x-ex,dy=y-ey,dz=z-ez;
@@ -571,13 +928,13 @@ function softwareView(canvas){
         out[k+2]=inv;
         out[k+3]=data[i+9]*512*inv;out[k+4]=data[i+10]*512*inv;
         let r=data[i+6],g=data[i+7],b=data[i+8];
-        if(mode<3.5){
+        if(tex){
           let nx=data[i+3],ny=data[i+4],nz=data[i+5];
           if(nx*dx+ny*dy+nz*dz>0){nx=-nx;ny=-ny;nz=-nz}
-          const sun=.48+.28*ny+.44*max(0,nx*.42+ny*.68-nz*.58)+flash*.4;
+          const sun=(mode>5.5?.61:.48)+.28*ny+.44*max(0,nx*.42+ny*.68-nz*.58)+flash*.4;
           const lx=torch[0]-x,ly=torch[1]-y,lz=torch[2]-z,dd=lx*lx+ly*ly+lz*lz;
           const hot=fire*(.52+1.4*max(0,(nx*lx+ny*ly+nz*lz)/sqrt(dd+.01)))/(1+dd*.0042);
-          const fog=max(0,min(.84,(depth-75)/150));
+          const fog=max(0,min(.64,(depth-116)/351));
           r=r*(skyR*sun+hot)*(1-fog)+fog*.13;
           g=g*(skyG*sun+hot*.435)*(1-fog)+fog*.23;
           b=b*(skyB*sun+hot*.13)*(1-fog)+fog*.3;
@@ -607,10 +964,14 @@ function softwareView(canvas){
             const tx=floor((u*out[3]+v*out[11]+t*out[19])/inv)&511;
             const ty=floor((u*out[4]+v*out[12]+t*out[20])/inv)&511;
             const texel=gray[(ty<<9)+tx];
-            intensity=mode<1.5?.04+texel*.00675:.61+texel*.0043;
+            intensity=mode>5.5?.26+texel*.0087:mode<1.5?.04+texel*.00675:.61+texel*.0043;
           }
-          pixels[i]=pack((u*out[5]+v*out[13]+t*out[21])*intensity,
+          const pixel=pack((u*out[5]+v*out[13]+t*out[21])*intensity,
             (u*out[6]+v*out[14]+t*out[22])*intensity,(u*out[7]+v*out[15]+t*out[23])*intensity);
+          if(mode>5.5){
+            const level=ey+((hh-y)*up[1]/f+dir[1])/inv;
+            pixels[i]=level<-77?0:level>-18?pixel:((pixel&0xffffff)|(((level+77)*4.32)<<24));
+          }else pixels[i]=pixel;
         }
       }
     }

@@ -1274,7 +1274,7 @@
   function enterStage(st, arrived) {
     curStage = st; musicStage = st;
     if (st > unlocked) { unlocked = st; save('suood-stage', unlocked); }
-    banner(STAGES[st].name, 'المرحلة ' + ORD[st]);
+    if(arrived)banner(STAGES[st].name, 'المرحلة ' + ORD[st]);
     showHint('', [STAGES[st].tip], 6);
     nextHaz = Math.max(nextHaz, time + 3.2);
     if (arrived) {
@@ -1313,7 +1313,7 @@
     resetInput(); shake=0; camPan=0; atGap=-10; duckPose=0; lastFoot=Math.round(p); capeBlow=0;
     stage.inert=false; startEl.inert=true; endEl.inert=true;
     prev=performance.now();schedule();
-    resetBattle();nextHaz = time + 8.3; nextStar = time + 2.5;
+    resetBattle();arrival=time;nextHaz = time + 8.3; nextStar = time + 2.5;
     document.body.classList.remove('title');
     startEl.classList.add('hide');
     endEl.classList.add('hide'); endEl.setAttribute('aria-hidden', 'true');
@@ -1361,7 +1361,7 @@
     try { againEl.focus({ preventScroll: true }); } catch (e) { /* تجاهل */ }
   }
   // The same rules drive both the 3D view and the low-power Canvas fallback.
-  const surface3D=$('depth'),colossus=$('colossus'),danger=$('danger');
+  const surface3D=$('depth'),danger=$('danger');
   let draw3D=null;
   try{if(window.lanternScene)draw3D=window.lanternScene(surface3D,gapAt,reduceMotion)}
   catch(e){console.warn('استخدام العرض المبسّط',e)}
@@ -1370,9 +1370,10 @@
     document.body.classList.toggle('in-depth',!!draw3D);
   }
   viewMode();
+  let arrival=-20,openingHit=false;
   let nextAttack=Infinity,charge=-1,impact=-10,warning=-1,seenPrologue=false;
   function endAttack(){
-    charge=-1;warning=-1;danger.hidden=true;colossus.style.opacity='0';
+    charge=-1;warning=-1;danger.hidden=true;
   }
   function smash(){
     impact=time;shake=reduceMotion?0:.46;
@@ -1382,7 +1383,7 @@
     buzz(65);burst(cx+48,Math.round(p*SH*S)+14,32,198);
   }
   function resetBattle(){
-    endAttack();impact=-10;flash=0;bolt=null;
+    endAttack();arrival=-20;openingHit=false;impact=-10;flash=0;bolt=null;
     nextAttack=p+18;
   }
   const spray=$('spray'),drops=spray.getContext?.('2d');
@@ -1416,6 +1417,11 @@
       if(charge>=0)endAttack();
       return;
     }
+    // A safe first blow lets the player see the wind-up before timing a dodge.
+    if(time-arrival<4.5){
+      if(!openingHit&&time-arrival>=2.51){openingHit=true;smash()}
+      return;
+    }
     if(charge<0&&p>=nextAttack&&time>hurtUntil&&(hintUntil===Infinity||time>hintUntil-.15)&&
        !things.some(o=>['barrel','fall','raven'].includes(o.kind)&&o.q>=p-1)){
       charge=0;nextHaz=Math.max(nextHaz,time+5.8);warning=-1;
@@ -1424,7 +1430,6 @@
     if(charge<0)return;
     const prev=charge;charge+=dt;
     const k=charge<2?0:charge<2.51?1:2;
-    colossus.style.opacity=String(Math.min(1,charge*1.6,Math.max(0,(4.5-charge)/1.3)));
     if(warning!==k){
       warning=k;danger.hidden=k===2;danger.classList.toggle('now',k===1);
       if(k<2)danger.textContent=k?'اقفز الآن!':'استعدّ لضربة العاصفة';
@@ -1443,10 +1448,9 @@
   }
   const stagesInterval=[62,58,53,48,44,40];
   const prologue=window.createPrologue?.({
-    muted:()=>muted,reduced:reduceMotion,sound:audioInit,rumble:noise,tone,thunder,
-    ready:skipped=>{
+    muted:()=>muted,sound:audioInit,
+    ready:()=>{
       seenPrologue=true;audioInit();beginRun(selStage);startMusic();
-      if(!skipped)smash();
     }
   });
   playEl.addEventListener('click',()=>{
@@ -2223,7 +2227,7 @@
     background();
     if(draw3D){
       try{
-        draw3D({p,spd,jump:jumpY,duck:duckPose,raise,lit:mode!=='dead',flash,shake:Math.max(0,shake)*3.7,env,things,st,finish:I_END,beacon:beaconGrow,strike:time-impact,attack:charge,dt,time,climbing:isClimbing});
+        draw3D({p,spd,jump:jumpY,duck:duckPose,raise,lit:mode!=='dead',flash,shake:Math.max(0,shake)*3.7,env,things,st,finish:I_END,beacon:beaconGrow,strike:time-impact,attack:time-arrival<4.5?time-arrival:charge,dt,time,climbing:isClimbing});
         if(bits.length)bits.length=0;
         if(!reduceMotion&&time<hurtUntil)surface3D.style.opacity=String(.76+.24*Math.cos(time*19));
         else if(surface3D.style.opacity!=='1')surface3D.style.opacity='1';

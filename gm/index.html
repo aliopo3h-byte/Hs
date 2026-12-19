@@ -8,10 +8,10 @@
 <meta name="description" content="ساعد المسافر على صعود المنارة قبل أن يحطّمها إله العاصفة.">
 <link rel="preload" href="storm.webp" as="image" fetchpriority="high">
 <link rel="preload" href="../sea/ruqaa.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="ascent.css?v=12">
-<script defer src="lantern.js?v=12"></script>
-<script defer src="storm.js?v=12"></script>
-<script defer src="ascent.js?v=12"></script>
+<link rel="stylesheet" href="ascent.css?v=14">
+<script defer src="lantern.js?v=14"></script>
+<script defer src="storm.js?v=14"></script>
+<script defer src="ascent.js?v=14"></script>
 </head>
 <body class="title">
 <svg class="sheet" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -26,7 +26,6 @@
 </svg>
 <main id="stage" tabindex="0" role="application" aria-label="لعبة صعود. اضغط مطوّلاً للصعود، انقر للقفز، واترك الشاشة للانحناء">
   <img id="valley" src="strait.webp" alt="">
-  <img src="wrath.webp" id="colossus" alt="">
   <div id="weather"></div><canvas id="c"></canvas><canvas id="depth" hidden></canvas>
   <canvas id="spray" aria-hidden="true"></canvas><div class="edge"></div>
 </main>
@@ -65,18 +64,14 @@
 <div id="danger" hidden role="status"></div>
 <section id="scene" hidden aria-label="نداء المسافر">
   <div id="reel">
-    <video playsinline webkit-playsinline id="salute" preload="metadata" poster="vow.webp" src="salute.mp4"></video>
-    <img id="portrait" src="vow.webp" alt="المسافر يضع يده على صدره ويحييك" hidden>
-    <img id="siege" src="storm.webp" alt="إله العاصفة يرفع قبضته فوق المنارة" hidden>
-    <img id="fury" src="wrath.webp" alt="قبضة العملاق تهوي على المنارة" hidden>
-    <canvas id="rain"></canvas>
+    <video playsinline webkit-playsinline id="salute" preload="metadata" poster="opening.webp" src="opening.mp4"></video>
+    <img id="portrait" src="opening.webp" alt="المسافر يضع يده على صدره ويحييك" hidden>
   </div>
-  <div id="caption" aria-live="polite"></div>
   <button type="button" id="skip">تخطّي المشهد</button>
   <button id="carry" hidden>أكمل المشهد</button>
   <div id="ticker"></div>
 </section>
-<audio preload="none" id="words" src="whisper.mp3"></audio>
+<audio preload="none" id="words" src="opening.mp3"></audio>
 <div class="tools">
   <button id="mute" type="button" aria-pressed="false" aria-label="كتم الصوت">
     <svg viewBox="0 0 24 24" class="stroke" aria-hidden="true">
