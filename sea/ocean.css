@@ -1,3 +1,5 @@
+@font-face{font-family:Ruqaa;src:url(ruqaa.woff) format("woff");font-display:swap;font-weight:700;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF}
+@font-face{font-family:Rakkas;src:url(rakkas.woff) format("woff");font-display:swap;font-weight:400;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF}
 /* The Maysan edition. Headline letters are small reusable SVG cuts in index.html. */
 @font-face{font-family:Naskh;src:url(naskh.woff) format("woff");font-weight:400;font-display:swap}
 @font-face{font-family:Naskh;src:url(naskh-bold.woff) format("woff");font-weight:700;font-display:swap}
@@ -7,7 +9,7 @@
   --page:var(--texture) var(--paper);--solid:var(--texture) var(--ink);--g:2.15vw;
   --head:clamp(60px,6.25vw,108px);--mono:ui-monospace,monospace;
   --ease:cubic-bezier(.19,.82,.23,1);--cut:cubic-bezier(.78,.02,.18,1);
-  --body:"Times New Roman",Times,Naskh,serif;
+  --body:Naskh,"Times New Roman",Times,serif;
 }
 :root[data-theme=dark]{color-scheme:dark;--ink:#d5ccbc;--paper:#211f1c;--line:#d8d0bf88;--rule:#d8d0bf44;--red:#df653f}
 *{box-sizing:border-box}
@@ -249,21 +251,49 @@ dialog::backdrop{background:#0b0a09a8}
 #drawer nav:has(a:hover) a:not(:hover):after{transform:scaleX(0)}
 .links{justify-content:center;gap:3vw;min-height:var(--head);font-size:clamp(19px,1.7vw,36px)}
 #transition{position:fixed;display:none;pointer-events:none;z-index:60}
+/* The sheet is staged only while the opening is on screen. */
 @keyframes arrival{
- 0%{transform:translateY(70.26svh) scale(.424);animation-timing-function:cubic-bezier(.17,.66,.25,1)}
- 37%,57%{transform:translateY(-6.736svh) scale(.424) rotate(0);animation-timing-function:cubic-bezier(.72,0,.2,1)}
- 100%{transform:translateY(0) scale(1) rotate(-360deg)}
+ 0%{transform:translate3d(0,72vh,0) scale(.415);animation-timing-function:cubic-bezier(.17,.68,.2,1)}
+ 33%,52%{transform:translate3d(0,-7vh,0) scale(.415) rotate(0);animation-timing-function:cubic-bezier(.74,0,.18,1)}
+ 100%{transform:translate3d(0,0,0) scale(1) rotate(-360deg)}
 }
+html:is(.preflight,.entering),html:is(.preflight,.entering) body{overflow:hidden;height:100vh;overflow-anchor:none}
+html:is(.preflight,.entering) #sheet{
+  position:fixed;inset:0 0 auto;transform-origin:50% 36vh;overflow:hidden;height:225vh;pointer-events:none;
+  transform:translate3d(0,72vh,0) scale(.415);will-change:transform
+}
+html.entering #sheet{animation:arrival 1.92s both}
 @keyframes belt{to{transform:translateX(-50%)}}
 @media(prefers-reduced-motion:no-preference){
- html.entering:not([data-motion=off]) #sheet{animation:arrival 1.41s both;transform-origin:50% 36svh;height:235svh;overflow:clip}
- html.entering{overflow:hidden}
- html.entering #sheet{pointer-events:none}
  html:not([data-motion=off]) .ticker.running>span{animation:belt 29s linear infinite}
- html:not([data-motion=off]) .ticker:is(:hover,:focus-visible)>span{animation-play-state:paused}
 }
-@media(prefers-reduced-motion:reduce){*{transition-duration:0s!important}}
+html[data-motion=on] .ticker.running>span{animation:belt 29s linear infinite}
+html .ticker:is(:hover,:focus-visible)>span{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){html:not([data-motion=on]) *{transition-duration:0s!important}}
 [data-motion=off] *{transition-duration:0s!important}
+#name,.lines>div,.lab,.final-line{overflow:hidden;overflow:clip}
+#name{position:relative}
+#lettering{width:100%;height:100%;display:grid;position:relative;cursor:pointer;color:inherit;touch-action:manipulation}
+#lettering .type{position:absolute;inset:0;transform-origin:50% 60%;pointer-events:none}
+#lettering[data-face=en] .arabic-cut,#lettering[data-face=ar] .type:not(.arabic-cut){visibility:hidden}
+#lettering .arabic-cut{inset:2% 2.5%;width:95%;height:96%}
+#lettering:focus-visible{outline-offset:3px}
+#menu-motion{display:flex;gap:.24em;align-items:center}
+#menu-motion[aria-pressed=false] svg{color:#db6239}
+#replay{display:flex;align-items:center;gap:.4em;min-height:42px;padding:0 .18em;white-space:nowrap}
+#replay svg{width:1.5em;height:1.5em;transition:transform .65s var(--ease);color:var(--red);stroke-width:1.6}
+#replay:hover svg,#replay:focus-visible svg{transform:rotate(-360deg)}
+#replay span{font-size:1.03em}
+@media(max-width:930px){#replay span{display:none}}
+@media(max-width:700px){
+ .place{align-items:center;gap:.18em}
+ #replay{width:35px;justify-content:center;order:-1}
+ #replay svg{width:21px;height:21px}
+ #menu-motion svg{display:none}
+ .menu-paper .links{gap:4.2vw;font-size:clamp(15px,4.4vw,22px)}
+}
+@media(max-width:430px){.place>span{display:none}#replay{width:42px}#replay svg{width:23px;height:23px}}
+
 @media(max-width:950px){
  .blurb{font-size:17px}
  .spine b{font-size:16px}
@@ -395,4 +425,45 @@ dialog::backdrop{background:#0b0a09a8}
   #drops-tab{gap:2.6vw}
   html[lang=en] .spine b{display:none}
   .options button[aria-pressed=true]{text-decoration:underline}
+}
+
+/* Give display words a broad nib, keeping the smaller paragraphs in book type. */
+:root{--headline:Rakkas,Naskh,serif;--hand:Ruqaa,Naskh,serif}
+:root[lang=ar] :is(.signature,.menu-top>span){font:700 clamp(30px,3.16vw,58px)/1.18 var(--hand);direction:rtl;padding-top:.40em}
+:root[lang=ar] :is(.caption b,summary,.project h3,.ticker b,.initial,.cta,.links,.oval span,.up span){font-family:var(--headline);font-weight:400}
+:root[lang=ar] :is(.centerpiece>span,.sidebar p,.channels span,.ticker>span>span>span,.spine b,.front p){
+  font-family:var(--hand);font-weight:700
+}
+:root[lang=ar] .centerpiece>span{line-height:1.37;font-size:clamp(27px,3vw,78px)}
+:root[lang=ar] .caption b{font-size:1.16em;line-height:1.22}
+:root[lang=ar] .blurb{line-height:1.46}
+:root[lang=ar] .place{font:400 clamp(16px,1.38vw,32px)/1.35 var(--headline);align-items:center}
+:root[lang=ar] .place time{font:400 .8em/1 var(--body)}
+:root[lang=ar] #journey,:root[lang=ar] .project p,:root[lang=ar] .copy p{line-height:1.48}
+:root[lang=ar] .initial{font-size:1.42em;line-height:1.4;padding:0 .17em}
+:root[lang=ar] summary{font-size:clamp(26px,2.56vw,58px)}
+:root[lang=ar] .project h3{line-height:1.17}
+:root[lang=ar] .spine b{font-size:clamp(19px,1.9vw,44px)}
+:root[lang=ar] .front p{line-height:1.55}
+:root[lang=ar] .sidebar p{line-height:1.4}
+:root[lang=ar] .ticker>span{line-height:1.47;font-size:5.4vw}
+:root[lang=ar] .ticker b{padding:0 .37em .01em}
+:root[lang=ar] .channels a{line-height:1.5}
+:root[lang=ar] .cta{padding:.2em .89em}
+:root[lang=ar] .links{font-size:clamp(22px,2vw,39px)}
+@media(max-width:700px){
+  :root[lang=ar] :is(.signature,.menu-top>span){font-size:6.5vw}
+  :root[lang=ar] .place{font-size:3.25vw}
+  :root[lang=ar] .centerpiece>span{font-size:4.3vw;line-height:1.27}
+  :root[lang=ar] .track .caption{margin-top:1.55vw}
+  :root[lang=ar] .track .caption b{font-size:1.13em;line-height:1.21}
+  :root[lang=ar] .centerpiece{gap:1.42vw}
+  :root[lang=ar] #journey{line-height:1.38}
+  :root[lang=ar] .initial{font-size:1.23em}
+  :root[lang=ar] summary{font-size:5.85vw}
+  :root[lang=ar] .front p{font-size:clamp(21px,5.34vw,34px)}
+  :root[lang=ar] .spine b{font-size:4.5vw}
+  :root[lang=ar] .ticker>span{font-size:9.5vw}
+  :root[lang=ar] .links{font-size:4.6vw}
+  :root[lang=ar] .channels a{font-size:24px}
 }
