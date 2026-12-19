@@ -90,6 +90,16 @@
     env.fly = 1 - sstep(B[2] - 1.5, B[2], alt);
     env.leaf = sstep(B[1], B[1] + 0.8, alt) * (1 - sstep(B[2] - 0.6, B[2] + 0.4, alt));
     env.rune = sstep(B[2], B[2] + 0.8, alt) * (1 - sstep(B[3] - 0.6, B[3] + 0.4, alt));
+    // Stage selection starts in that stage's own weather, including on a fresh visit.
+    const stage=stageOfFloor(Math.floor(alt));
+    env.chapter=stage>runFrom?stage-1+sstep(0,.65,alt-B[stage]):stage;
+    if(stage===runFrom&&alt<B[stage]+1.2){
+      if(stage===1)env.leaf=1;
+      if(stage===2)env.rune=1;
+      if(stage===3)env.rain=1;
+      if(stage===4)env.snow=1;
+    }
+    if(stage===5)env.dawn=Math.max(env.dawn,.64+.34*sstep(B[5],TOP_FLOOR,alt));
     env.moon = 1 - env.over;
     env.star = (1 - env.over) * (1 - env.dawn * 0.9);
   }
@@ -174,7 +184,29 @@
   }
   blendRamps(24,6,2);
   const weather=$('weather'), valley=$('valley');
-  let colorKey=-1, lastSkyX, lastSkyY, lastFlash;
+  let colorKey=-1,skyStep=-1,lastFlash=-1;
+  const skyNear=$('skyNear'),skyFar=$('skyFar');
+  // The six panoramas end at the skyline. The moving surface below it is geometry.
+  const skies=[['vault',0],['horizons',0],['vault',1],['vault',2],['horizons',1],['horizons',2]];
+  function setSky(el,st){
+    const [sheet,strip]=skies[st];
+    el.style.backgroundImage='url('+sheet+'.webp)';
+    el.style.backgroundPosition='50% '+[.34,50,99.66][strip]+'%';
+  }
+  let span=0,skyH=0,screenKey='';
+  function skyLine(horizon){
+    const size=innerWidth+'x'+innerHeight;
+    if(screenKey!==size){
+      screenKey=size;
+      span=Math.round(Math.max(innerWidth*1.09,innerHeight*1.17));
+      skyH=Math.ceil(innerHeight*(innerWidth>innerHeight?.442:.493));
+      valley.style.width=span+'px';valley.style.height=skyH+'px';
+    }
+    const drift=reduceMotion?0:Math.sin(cam*.30+time*.056)*Math.min((span-innerWidth)*.23,innerWidth*.032,37);
+    const x=(innerWidth-span)*.74+drift;
+    const bottom=innerHeight*horizon+3;
+    valley.style.transform='translate3d('+x.toFixed(1)+'px,'+(bottom-skyH).toFixed(1)+'px,0) scaleY('+Math.max(1,bottom/skyH)+')';
+  }
   function updatePalette(alt){
     const s=stageOfFloor(Math.floor(alt)), k=s && s>runFrom ? Math.floor(sstep(0,.65,alt-STAGE_START[s])*24) : 24;
     if(colorKey!==s*25+k){
@@ -186,14 +218,16 @@
         tables[i]=pack(mix[j].map((v,c)=>Math.round(v+(mix[j+1][c]-v)*(u-j))));
       }
       blendRamps(8,0,7);
-      weather.style.backgroundColor=['#04131a18','#10342a41','#3620464f','#07152961','#6697ac51','#eea25447'][s];
+      if(skyStep!==s){
+        skyStep=s;
+        setSky(skyFar,Math.max(0,s-1));setSky(skyNear,s);
+      }
+      skyNear.style.opacity=String(k/24);
+      weather.style.backgroundColor=['#04131a09','#10342a0f','#3620460a','#07152912','#6697ac09','#eea25407'][s];
     }
   }
   function background(){
-    const x=reduceMotion?0:Math.round(Math.sin(cam*.48)*Math.min(innerWidth*.063,26)), y=reduceMotion?0:Math.round(p/I_END*innerHeight*.095);
-    if(x!==lastSkyX||y!==lastSkyY){
-      valley.style.transform='translate3d('+x+'px,'+y+'px,0)';lastSkyX=x;lastSkyY=y;
-    }
+    if(!draw3D)skyLine(.49);
     const flashKey=reduceMotion?0:Math.round(flash*12);
     if(flashKey!==lastFlash){
       lastFlash=flashKey;
@@ -1186,7 +1220,7 @@
   let mode = 'title';             // title | play | dead | summit
   let lives = 3, stars = 0, deadAt = 0, flamesLost = 0, runTime = 0, runFrom = 0;
   let reached = 0, curStage = 0, selStage = 0, shownFloor = -1;
-  let hurtUntil = 0, shake = 0, nextHaz = 0, nextStar = 0, nextBat = 5, lastStepAt = 0, lastFoot = 0;
+  let hitAt = -10, hurtUntil = 0, shake = 0, nextHaz = 0, nextStar = 0, nextBat = 5, lastStepAt = 0, lastFoot = 0;
   let hintUntil = 0, atGap = -9, gapTips = 0;
   let endT = 0, beaconLit = false, beaconGrow = 0, endShown = false, newRecord = false;
   let lastP = 0, spd = 0, capeBlow = 0, duckPose = 0, isClimbing = false;
@@ -1307,13 +1341,13 @@
     selectStage(k);
     lives = 3; stars = 0; flamesLost = 0; runTime = 0; runFrom = k; newRecord = false;
     starsEl.textContent = '✦ ' + num(0); drawLives();
-    shownFloor = -1; progKey = -1; hurtUntil = 0; jumpY = 0; jumpVy = 0; gapTips = 0;
+    shownFloor = -1; progKey = -1; hitAt = -10; hurtUntil = 0; jumpY = 0; jumpVy = 0; gapTips = 0;
     endT = 0; beaconLit = false; beaconGrow = 0; endShown = false; musicOn = true;
     mode = 'play';
     resetInput(); shake=0; camPan=0; atGap=-10; duckPose=0; lastFoot=Math.round(p); capeBlow=0;
     stage.inert=false; startEl.inert=true; endEl.inert=true;
     prev=performance.now();schedule();
-    resetBattle();arrival=time;nextHaz = time + 8.3; nextStar = time + 2.5;
+    resetBattle();arrival=time;surfSound();nextHaz = time + 8.3; nextStar = time + 2.5;
     document.body.classList.remove('title');
     startEl.classList.add('hide');
     endEl.classList.add('hide'); endEl.setAttribute('aria-hidden', 'true');
@@ -1338,7 +1372,7 @@
     // يكمل من مكانه ولا يعود إلى الوراء، ويخسر نجومه فقط
     lives = 3; stars = 0; starsEl.textContent = '✦ ' + num(0);
     things.length = 0;
-    hurtUntil = time + 2.5; nextHaz = time + 3.5; nextStar = time + 3;
+    hitAt = -10; hurtUntil = time + 2.5; nextHaz = time + 3.5; nextStar = time + 3;
     resetInput();mode='play'; resetBattle();drawLives(); hintEl.classList.add('gone');
     if (musicBus) musicBus.gain.value = 0.6;
   }
@@ -1363,7 +1397,7 @@
   // The same rules drive both the 3D view and the low-power Canvas fallback.
   const surface3D=$('depth'),danger=$('danger');
   let draw3D=null;
-  try{if(window.lanternScene)draw3D=window.lanternScene(surface3D,gapAt,reduceMotion)}
+  try{if(window.lanternScene)draw3D=window.lanternScene(surface3D,gapAt,reduceMotion,skyLine)}
   catch(e){console.warn('استخدام العرض المبسّط',e)}
   function viewMode(){
     canvas.hidden=!!draw3D;surface3D.hidden=!draw3D;
@@ -1375,9 +1409,13 @@
   function endAttack(){
     charge=-1;warning=-1;danger.hidden=true;
   }
+  function surfSound(){
+    noise('lowpass',430,1.65,.48);
+    noise('bandpass',1060,1.25,.17,.24);
+    noise('highpass',2120,.85,.052,.59);
+  }
   function smash(){
-    impact=time;shake=reduceMotion?0:.46;
-    if(!reduceMotion)flash=.74;
+    impact=time;shake=reduceMotion?0:.26;
     thunder(.05);tone('sine',148,29,1.45,.44);noise('lowpass',830,.45,.86);
     for(let i=0;i<6;i++)noise('bandpass',350+i*116,.3,.12,i*.073);
     buzz(65);burst(cx+48,Math.round(p*SH*S)+14,32,198);
@@ -1396,9 +1434,26 @@
     }
     const w=spray.width,h=spray.height;
     drops.clearRect(0,0,w,h);
-    const count=36+env.rain*85+env.snow*62+(charge>=0?44:0);
-    if(env.dawn>.4)return;
-    drops.strokeStyle=env.snow>.5?'#ebf9ff93':'#acd6ee3f';
+    const count=[30,22,30,147,100,21][curStage]+(charge>=0?22:0);
+    if(curStage===3&&bolt){
+      const x=w*.8+bolt.side*.07*w;
+      drops.lineWidth=1.2;drops.strokeStyle='rgba(201,227,255,'+Math.min(1,bolt.t*5)+')';
+      drops.beginPath();drops.moveTo(x,0);
+      for(let k=2;k<bolt.pts.length;k+=2)drops.lineTo(x+bolt.pts[k]*w/W,bolt.pts[k+1]*h/H*.55);
+      drops.stroke();
+    }
+    if(curStage===1||curStage===2||curStage===5){
+      for(let j=0;j<count;j++){
+        const t=(j*.717+time*(.031+.007*(j%3)))%1;
+        const x=(.5+.5*Math.sin(j*415.7+t*1.7))*w;
+        const y=(1-t)*h;
+        drops.fillStyle=curStage===2?'#cfbafa':curStage===1?'#d2eb86':'#fde39c';
+        drops.globalAlpha=(.3+.25*Math.cos(time*2+j))*Math.sin(t*Math.PI);
+        drops.beginPath();drops.arc(x,y,j%3*.57+.54,0,TAU);drops.fill();
+      }
+      drops.globalAlpha=1;return;
+    }
+    drops.strokeStyle=env.snow>.5?'#ebf9ffc2':'#bfdeff60';
     drops.lineWidth=env.snow>.5?1.9:.8;
     drops.beginPath();
     for(let j=0;j<count;j++){
@@ -1413,18 +1468,25 @@
   }
 
   function stormEvent(dt){
+    // Let a fatal strike finish its retreat under the surface.
+    if(mode==='dead'&&charge>=2.51){
+      charge+=dt;
+      if(charge>=4.5)endAttack();
+      return;
+    }
     if(mode!=='play'||p>I_END-12){
       if(charge>=0)endAttack();
       return;
     }
     // A safe first blow lets the player see the wind-up before timing a dodge.
     if(time-arrival<4.5){
+      if(time-arrival>=3.56&&time-arrival-dt<3.56)surfSound();
       if(!openingHit&&time-arrival>=2.51){openingHit=true;smash()}
       return;
     }
-    if(charge<0&&p>=nextAttack&&time>hurtUntil&&(hintUntil===Infinity||time>hintUntil-.15)&&
+    if(charge<0&&p>=nextAttack&&p+49<I_END&&p+37<(STAGE_START[curStage+1]??TOP_FLOOR)*N&&time>hurtUntil&&(hintUntil===Infinity||time>hintUntil-.15)&&
        !things.some(o=>['barrel','fall','raven'].includes(o.kind)&&o.q>=p-1)){
-      charge=0;nextHaz=Math.max(nextHaz,time+5.8);warning=-1;
+      surfSound();charge=0;nextHaz=Math.max(nextHaz,time+5.8);warning=-1;
       tone('sine',78,46,3,.16);noise('lowpass',340,2,.3);
     }
     if(charge<0)return;
@@ -1438,12 +1500,13 @@
     if(prev<2.51&&charge>=2.51){
       smash();
       if(jumpY<4.5&&time>hurtUntil){
-        hit('أصابتك ضربة العاصفة');shake=.46;
+        hit('أصابتك ضربة العاصفة');
         if(mode==='play')showHint('', ['اقفز عند ظهور «الآن» لتتفادى الضربة'],2.5);
       }else{
         tone('sine',524,1100,.4,.12);liveEl.textContent='نجوت من الصدمة';
       }
     }
+    if(prev<3.56&&charge>=3.56)surfSound();
     if(charge>=4.5){endAttack();nextAttack=p+(stagesInterval[curStage]||50)}
   }
   const stagesInterval=[62,58,53,48,44,40];
@@ -1648,7 +1711,7 @@
   }
   function hit(why) {
     lives--; flamesLost++; drawLives();
-    hurtUntil = time + 2; shake = 0.3;
+    hitAt=time; hurtUntil = time + 2;
     thud(900, 0.25, 0.5); tone('sawtooth', 220, 60, 0.35, 0.12); buzz(120);
     if (lives <= 0) {
       resetInput();mode='dead'; deadAt = time;
@@ -2225,12 +2288,12 @@
       }
     }
     background();
+    const age=time-hitAt;
+    const blink=!reduceMotion&&age>=0&&age<1.10&&age%.375<.105;
     if(draw3D){
       try{
-        draw3D({p,spd,jump:jumpY,duck:duckPose,raise,lit:mode!=='dead',flash,shake:Math.max(0,shake)*3.7,env,things,st,finish:I_END,beacon:beaconGrow,strike:time-impact,attack:time-arrival<4.5?time-arrival:charge,dt,time,climbing:isClimbing});
+        draw3D({p,spd,blink,jump:jumpY,duck:duckPose,raise,lit:mode!=='dead',flash,shake:Math.max(0,shake)*3.7,env,things,st,finish:I_END,beacon:beaconGrow,strike:time-impact,attack:time-arrival<4.5?time-arrival:charge,dt,time,climbing:isClimbing});
         if(bits.length)bits.length=0;
-        if(!reduceMotion&&time<hurtUntil)surface3D.style.opacity=String(.76+.24*Math.cos(time*19));
-        else if(surface3D.style.opacity!=='1')surface3D.style.opacity='1';
         schedule();return;
       }catch(err){
         console.warn('استخدام العرض المبسّط',err);draw3D=null;viewMode();
@@ -2378,7 +2441,6 @@
 
     // المسافر: يُرسم أولاً في صورته الخاصة، ثم ظلّه على الجدار، ثم هو
     const torchLit = mode !== 'dead';
-    const blink = time < hurtUntil && Math.floor(time * 12) % 2;
     const ksx = cx + shx;
     drawKnight(p, spd, torchLit, time, capeBlow, duckPose, jumpY, raise);
     grabKnight();
