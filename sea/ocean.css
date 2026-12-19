@@ -85,13 +85,14 @@ time{font-variant-numeric:tabular-nums;font-size:.86em}
 .column>.type:first-child{height:6.45vw}
 .column>.type:nth-child(2){height:10.9vw}
 .lead{border-left:1px solid var(--line);padding-left:3.1vw;display:flex;flex-direction:column;justify-content:space-between;gap:2vw}
-.inkprint{background:#815b47;overflow:hidden;position:relative;isolation:isolate;border:1px solid var(--line)}
-.inkprint img{position:absolute;max-width:none;object-fit:cover;filter:sepia(.93) saturate(1.18) hue-rotate(-13deg) contrast(1.07) brightness(.92)}
+.inkprint{background:#714f3c;overflow:hidden;position:relative;isolation:isolate;border:1px solid var(--line)}
+.inkprint img{position:absolute;max-width:none}
 .cover{height:40vw;flex:auto}
-.cover img,.sidecut img,.collage>img{clip-path:url(#cutout);width:100%;height:auto;left:0;top:-12%}
-.sidecut{height:33vw;flex:1;background:#b59472}
-.sidecut img{width:271%;left:-70%;top:-47%;transform:scaleX(-1)}
-.inkprint:after{background:var(--texture),radial-gradient(#2d100a55 .55px,transparent .78px) 0 0/3px 3px}
+.cover img,.collage img{inset:0;width:100%;height:100%}
+.cover img{object-position:50% 24%}
+.sidecut{height:33vw;flex:1}
+.sidecut img{height:184%;width:auto;left:50%;top:-35%;transform:translateX(-39%) scaleX(-1)}
+.inkprint:after,.photo:after{opacity:.35}
 #journey,.copy p,.front p,.project p,.sidebar p{font-size:clamp(22px,2.52vw,58px);line-height:1.34}
 .initial,html[lang=en] #journey:first-letter,.front p:first-letter{background:var(--ink);color:var(--paper);font-weight:400;font-size:1.55em;line-height:1.15;padding:.1em .16em 0;margin:.07em 0 0 .15em;float:right}
 html[lang=en] :is(#journey,.front p):first-letter{float:left;margin:.05em .08em 0 0;font-size:2.2em;line-height:1;padding:.025em .1em}
@@ -116,9 +117,9 @@ html[lang=ar] .front p:first-letter{float:none;font-size:inherit;margin:0;paddin
 .sidebar svg{height:5.4vw;width:98%}
 .sidebar p{font-size:3.35vw;line-height:1.18}
 .collage{flex:auto;min-height:45vw}
-.collage>img{top:auto;bottom:-4%;left:50%;width:max(100%,46vw);height:auto;min-height:100%;object-fit:cover;transform:translateX(-50%)}
-.presscut{position:absolute;inset:0 50% 0 0;background:#432818}
-.presscut img{height:100%;width:100%;mix-blend-mode:screen}
+/* Same print on two plates. Overlap the seam by one pixel at rest. */
+.studio-face{clip-path:inset(0 0 0 calc(49.4% - 1px))}
+.presscut{clip-path:inset(0 50.6% 0 0)}
 .copy{display:flex;flex-direction:column;justify-content:space-between;gap:2vw;padding-left:3vw;border-left:1px solid var(--line)}
 .copy>div:first-child svg{height:7.4vw}
 .copy>div:first-child svg+svg{margin-top:1.3vw;height:17.6vw}
@@ -137,7 +138,7 @@ details[open] summary:after{content:'−'}
 .detail{height:22vw}
 .detail .type{width:30vw}
 .eye{height:100%;width:15.4vw}
-.eye img{width:440%;left:-99%;top:-56%}
+.eye img{height:205%;width:auto;top:-48%;left:50%;transform:translateX(-32%) scaleX(-1)}
 .lab>.type{margin-top:2vw;height:22.85vw}
 .photo{position:relative;background:var(--paper);border:1px solid var(--line)}
 .photo img,.photo canvas{width:100%;height:100%;display:block;position:absolute;inset:0}
@@ -337,12 +338,10 @@ html .ticker:is(:hover,:focus-visible)>span{animation-play-state:paused!importan
  .column>.type:first-child{height:7.1vw}
  .column>.type:nth-child(2){height:11.5vw}
  .sidecut{height:31vw;min-height:30vw}
- .sidecut img{height:253%;width:auto;left:50%;top:-54%;transform:translateX(-43%) scaleX(-1)}
  #journey{font-size:clamp(15px,4.1vw,23px);line-height:1.33}
  .initial{font-size:1.28em}
  .lead{gap:3.5vw}
  .cover{min-height:46vw;height:100%}
- .cover img{height:105%;width:auto;top:0;left:50%;transform:translateX(-50%)}
  .lines{gap:2.1vw}
  .lines>div{height:9.1vw}
  .lines>div:after{opacity:.65}

@@ -36,7 +36,8 @@ function translate(lang){
   for(const [el,ar] of labels)el.setAttribute('aria-label',pick(ar,el.dataset.label));
   const btn=$('#lang');btn.textContent=pick('EN','عربي');btn.lang=pick('en','ar');
   btn.setAttribute('aria-label',pick('English','العربية'));
-  $('.photo img').alt=$('.signature').getAttribute('aria-label');
+  $('.cover img').alt=pick('رسم لأبوالحسن عبدالهادي','Illustration of Abu Al-Hassan Abdulhadi');
+  $('.photo img').alt=pick('أبوالحسن عبدالهادي بنجمتين ذهبيتين على عينيه','Abu Al-Hassan Abdulhadi with gold stars over his eyes');
   const alts=pick(['البئر قبل المطر','البئر بعد المطر','درج منارة لعبة صعود'],['The well before rain','The well after rain','The lighthouse staircase in Ascent']);
   all('.shot img').forEach((im,i)=>im.alt=alts[i]);
   $('#cli').placeholder=pick('ابحث أو اكتب help','Search or type help');
@@ -72,13 +73,13 @@ function status(text){
 }
 
 // Only render the alternate portrait on request. No idle drawing loop.
-const photo=$('.photo img'),canvas=$('#ascii');
+const photo=$('.photo img'),canvas=$('#ascii'),original=new Image();
 function drawASCII(){
   const size=1560,cols=156,rows=104;
   const sample=document.createElement('canvas');
   sample.width=cols;sample.height=rows;
   const sampler=sample.getContext('2d');
-  sampler.drawImage(photo,0,0,cols,rows);
+  sampler.drawImage(original,0,0,cols,rows);
   const pixels=sampler.getImageData(0,0,cols,rows).data;
   canvas.width=canvas.height=size;
   const ctx=canvas.getContext('2d'),glyphs=' .:;/+x%#8@';
@@ -93,9 +94,13 @@ function drawASCII(){
 $('#print').onclick=async()=>{
   const on=!$('.photo').classList.contains('is-code');
   try{
-    if(on){if(!photo.naturalWidth)await photo.decode();drawASCII()}
+    if(on){
+      // Sample the light background of the original photograph for a crisp character portrait.
+      if(!original.naturalWidth){original.src='sea/abu-alhassan.jpg';await original.decode()}
+      drawASCII();
+    }
     $('.photo').classList.toggle('is-code',on);
-    pressed('#print',on);$('#print span').textContent=on?'JPG':'ASCII';
+    pressed('#print',on);$('#print span').textContent=on?'ART':'ASCII';
     if(moving()&&(on||root.dataset.theme!=='dark'))(on?canvas:photo).animate([{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0)'}],{duration:390,easing:'cubic-bezier(.25,.8,.3,1)'});
   }catch{status(pick('تعذّر عرض الصورة بالحروف','ASCII is unavailable'))}
 };
@@ -195,7 +200,8 @@ function reveal(el){
     play($('img',el),[{scale:'1.16'},{scale:'1'}],1130);
   }else if(fx==='split'){
     play(el,[{clipPath:'inset(46% 0 46% 0)'},{clipPath:'inset(0)'}],790,0,cut);
-    play($('.presscut',el),[{transform:'translateX(-103%)'},{transform:'translateX(0)'}],770,300,cut);
+    play($('.studio-face',el),[{transform:'translateX(48%)'},{transform:'translateX(0)'}],760,30,cut);
+    play($('.presscut',el),[{transform:'translateX(-48%)'},{transform:'translateX(0)'}],780,145,cut);
   }else if(fx==='banner'){
     play($('.block',el),[{transform:'translateX(-104%)'},{transform:'none'}],875,0,cut);
     play($('.stamp',el),[{transform:'translate(30%,25%) rotate(-32deg) scale(2.2)',opacity:0},{transform:'rotate(2deg) scale(.91)',opacity:1,offset:.73},{transform:'rotate(4deg) scale(1)',opacity:1}],590,465);
