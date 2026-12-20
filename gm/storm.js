@@ -1,70 +1,54 @@
-// The media clock drives the cut. The game clock remains stopped until the reel ends.
-window.createPrologue = function({muted,sound,ready}){
+// The prologue shares the traveller, sea and light with the live game.
+window.createPrologue = function({muted, sound, ready}){
   const $=id=>document.getElementById(id);
-  const scene=$('scene'),stage=$('start'),video=$('salute'),audio=$('words');
-  const skip=$('skip'),carry=$('carry'),portrait=$('portrait'),ticker=$('ticker');
-  let media=null,blocked=false,raf=0,last=0,progress=0,generation=0;
-  function volume(){video.muted=audio.muted=muted()}
+  const scene=$('scene'), startMenu=$('start'), audio=$('words'), words=$('whisper');
+  const skip=$('skip'), carry=$('carry'), ticker=$('ticker');
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let draw=null, active=false, blocked=false, last=0, elapsed=0, raf=0;
+  function volume(){ audio.muted=muted() }
   function finish(){
-    if(!media)return;
-    generation++;
-    cancelAnimationFrame(raf);
-    media=null;video.pause();audio.pause();
+    if(!active)return;
+    active=false;audio.pause();cancelAnimationFrame(raf);
     scene.hidden=carry.hidden=true;
+    // Release the introduction buffer and its cached sky while the climb is active.
+    draw=null;$('reelCanvas').width=1;$('reelCanvas').height=1;
     ready();
   }
-  function play(){
-    const id=++generation;
-    last=performance.now();
-    media.play().catch(err=>{
-      if(id!==generation||!media||blocked)return;
-      if(err.name==='NotAllowedError')hold();
-      else fallback();
-    });
-  }
-  function fallback(){
-    if(!media||blocked)return;
-    if(media===audio){finish();return}
-    const pos=video.currentTime;
-    video.pause();video.hidden=true;portrait.hidden=false;
-    media=audio;
-    try{audio.currentTime=pos}catch{}
-    play();
-  }
   function tick(now){
-    if(!media||blocked)return;
-    if(media.ended){finish();return}
-    const t=media.currentTime;
-    if(t!==progress){progress=t;last=now}
-    if(now-last>6500)fallback();
-    if(!media)return;
-    ticker.style.transform='scaleX('+Math.min(1,t/(media.duration||7.833))+')';
+    if(!active||blocked)return;
+    elapsed+=Math.min(.24,Math.max(0,now-last)/1000);
+    last=now;
+    const t=Math.max(elapsed,audio.currentTime||0);
+    if(t>=7.85 || audio.ended){finish();return}
+    draw({intro:t/7.85, time:t, p:0, st:0, jump:0, duck:0, spd:0, raise:0,
+      attack:-1, flash:0, strike:100, shake:0, lit:true, things:[], finish:792,
+      env:{chapter:0,rain:0,snow:0}, beacon:0});
+    ticker.style.transform='scaleX('+t/7.85+')';
+    words.classList.toggle('speak',t>1.65&&t<6.7);
     raf=requestAnimationFrame(tick);
   }
-  function hold(){
-    if(!media||blocked)return;
-    blocked=true;cancelAnimationFrame(raf);media.pause();carry.hidden=false;carry.focus();
-  }
-  function resume(){
-    if(!media||!blocked)return;
-    blocked=false;carry.hidden=true;sound();play();skip.focus();
+  function play(){
+    last=performance.now();skip.focus();
+    audio.play().catch(()=>{}); // The caption and scene also work without sound.
     raf=requestAnimationFrame(tick);
   }
   function start(){
-    if(media)return;
-    stage.inert=true;stage.classList.add('hide');scene.hidden=false;
-    video.hidden=blocked=false;portrait.hidden=carry.hidden=true;
-    media=video;volume();progress=0;ticker.style.transform='scaleX(0)';
-    try{video.currentTime=0;audio.currentTime=0}catch{}
-    // Play inline on the initiating tap so Safari can play the original soundtrack.
-    skip.focus();play();raf=requestAnimationFrame(tick);
+    if(active)return;
+    active=true;blocked=false;elapsed=0;
+    startMenu.inert=true;startMenu.classList.add('hide');scene.hidden=false;
+    carry.hidden=true;words.textContent='ساعدني أصعد المنارة…';
+    words.classList.remove('speak');
+    if(!draw)draw=window.lanternScene($('reelCanvas'),()=>false,reduced);
+    try{audio.currentTime=0}catch{}
+    volume();play();
   }
-  for(const clip of [video,audio]){
-    clip.addEventListener('ended',()=>{if(media===clip&&!blocked)finish()});
-    clip.addEventListener('error',()=>{if(media===clip)fallback()});
-  }
-  skip.onclick=finish;carry.onclick=resume;
-  document.addEventListener('visibilitychange',()=>{if(media&&document.hidden)hold()});
-  window.addEventListener('keydown',e=>{if(media&&e.key==='Escape'){e.preventDefault();finish()}});
-  return {start,volume,get active(){return !!media}};
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden&&active&&!blocked){
+      blocked=true;cancelAnimationFrame(raf);audio.pause();carry.hidden=false;
+    }
+  });
+  skip.onclick=finish;
+  carry.onclick=()=>{if(active&&blocked){carry.hidden=true;blocked=false;sound();play()}};
+  window.addEventListener('keydown',e=>{if(active&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();finish()}});
+  return {start,volume,get active(){return active}};
 };
