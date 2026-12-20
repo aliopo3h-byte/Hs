@@ -466,3 +466,23 @@ html .ticker:is(:hover,:focus-visible)>span{animation-play-state:paused!importan
   :root[lang=ar] .links{font-size:4.6vw}
   :root[lang=ar] .channels a{font-size:24px}
 }
+
+/* Arabic reading type, scoped to editorial copy. Headline and UI faces stay intact. */
+@font-face{
+  font-family:"Amiri Editorial";
+  src:url("amiri-editorial-ar.woff") format("woff");
+  font-style:normal;
+  font-weight:400;
+  font-display:swap;
+  unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200F;
+}
+:root[lang=ar] :is(#journey,.copy p,.project .words p,.project figcaption,.blurb){
+  font-family:"Amiri Editorial",var(--body);
+  line-height:1.52;
+}
+:root[lang=ar] #journey{font-size:clamp(24px,2.65vw,58px)}
+:root[lang=ar] .copy p{font-size:clamp(21px,2.13vw,50px)}
+@media(max-width:700px){
+  :root[lang=ar] #journey{font-size:clamp(17px,4.3vw,24px)}
+  :root[lang=ar] .copy p{font-size:clamp(18px,4.2vw,23px)}
+}
