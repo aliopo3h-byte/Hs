@@ -1,17 +1,17 @@
 (() => {
   'use strict';
 
-  const N=24, SH=4, TREAD_PX=22;
+  const N=24, SH=4;
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------- المراحل الست ----------
   // haz: أوزان [براميل، غربان، سواقط]  ·  every: الفاصل بين العقبات بالثواني
   const STAGES = [
-    { name: 'أسفل البرج', floors: 5, tip: 'براميل تتدحرج: انقر لتقفز فوقها، أو توقّف لتنحني', haz: [1, 0, 0], gaps: false, every: [3.4, 4.6] },
-    { name: 'جدار اللبلاب', floors: 5, tip: 'غربان تنقضّ: توقّف لتنحني تحتها ولا تقفز', haz: [0.5, 0.5, 0], gaps: false, every: [3.0, 4.2] },
-    { name: 'برج الرموز', floors: 6, tip: 'درجات مكسورة: انقر لتقفز فوق الفجوة', haz: [0.7, 0.3, 0], gaps: true, every: [3.0, 4.0] },
-    { name: 'قلب العاصفة', floors: 6, tip: 'حجارة تسقط: لا تقف على الدرجة المعلَّمة', haz: [0.45, 0, 0.55], gaps: false, every: [2.7, 3.7] },
-    { name: 'أعالي الجليد', floors: 6, tip: 'جليد يتساقط ودرجات مكسورة تحت الثلج', haz: [0.2, 0.35, 0.45], gaps: true, every: [2.6, 3.5] },
+    { name: 'أسفل البرج', floors: 5, tip: 'المس الشاشة للقفز فوق البراميل', haz: [1, 0, 0], gaps: false, every: [3.4, 4.6] },
+    { name: 'جدار اللبلاب', floors: 5, tip: 'اسحب للأسفل لتنزلق تحت الغراب', haz: [0.5, 0.5, 0], gaps: false, every: [3.0, 4.2] },
+    { name: 'برج الرموز', floors: 6, tip: 'المسافر يعبر الفجوات الصغيرة بنفسه', haz: [0.7, 0.3, 0], gaps: true, every: [3.0, 4.0] },
+    { name: 'قلب العاصفة', floors: 6, tip: 'اقفز فوق الصخر بعد سقوطه', haz: [0.45, 0, 0.55], gaps: false, every: [2.7, 3.7] },
+    { name: 'أعالي الجليد', floors: 6, tip: 'اقفز فوق الجليد وانزلق تحت الغربان', haz: [0.2, 0.35, 0.45], gaps: true, every: [2.6, 3.5] },
     { name: 'طريق المنارة', floors: 5, tip: 'كل ما مرّ بك دفعة واحدة، والمنارة فوقك', haz: [0.34, 0.33, 0.33], gaps: true, every: [2.3, 3.2] }
   ];
   const ORD = ['الأولى', 'الثانية', 'الثالثة', 'الرابعة', 'الخامسة', 'الأخيرة'];
@@ -46,10 +46,6 @@
     if (i !== blk * 20 + 5 + Math.floor(hash(blk * 7 + 3) * 10)) return false;
     const m = i % N;
     return m > 3 && m < N - 3 && hash(blk * 13 + 1) < 0.8;
-  }
-  function nextGap(pp) {
-    for (let i = Math.ceil(pp + 0.3), e = pp + 14; i < e; i++) if (gapAt(i)) return i;
-    return -1;
   }
 
   // ---------- حالة الجو: تتغيّر بانسياب مع الارتفاع ----------
@@ -292,9 +288,9 @@
   let lives = 3, stars = 0, deadAt = 0, flamesLost = 0, runTime = 0, runFrom = 0;
   let reached = 0, curStage = 0, selStage = 0, shownFloor = -1;
   let hitAt = -10, hurtUntil = 0, shake = 0, nextHaz = 0, nextStar = 0, lastFoot = 0;
-  let hintUntil = 0, atGap = -9, gapTips = 0;
+  let hintUntil = 0;
   let endT = 0, beaconLit = false, beaconGrow = 0, endShown = false, newRecord = false;
-  let lastP = 0, spd = 0, duckPose = 0, isClimbing = false;
+  let lastP = 0, spd = 0, duckPose = 0;
   const things = [];
   let best = 0, unlocked = 0, bestTime = 0;
   const load = (k, max) => { try { return Math.max(0, Math.min(max, parseInt(localStorage.getItem(k) || '0', 10) || 0)); } catch (e) { return 0; } };
@@ -408,14 +404,15 @@
     }
   }
   function beginRun(k) {
+    stopVista();
     selectStage(k);
     lives = 3; stars = 0; flamesLost = 0; runTime = 0; runFrom = k; newRecord = false;
     starsEl.textContent = '✦ ' + num(0); drawLives();
-    shownFloor = -1; progKey = -1; hitAt = -10; hurtUntil = 0; jumpY = 0; jumpVy = 0; gapTips = 0;
+    shownFloor = -1; progKey = -1; hitAt = -10; hurtUntil = 0; jumpY = 0; jumpVy = 0;
     endT = 0; beaconLit = false; beaconGrow = 0; endShown = false; musicOn = true;
     mode = 'play';
     updateEnv(p/N,0); ambT=0;
-    resetInput(); shake=0; atGap=-10; duckPose=0; lastFoot=Math.round(p);
+    resetRunner(); shake=0; duckPose=0; lastFoot=Math.round(p);
     stage.inert=false; startEl.inert=true; endEl.inert=true;
     prev=performance.now();schedule();
     resetBattle();arrival=time;surfSound();nextHaz = time + 8.3; nextStar = time + 2.5;
@@ -424,7 +421,7 @@
     endEl.classList.add('hide'); endEl.setAttribute('aria-hidden', 'true');
     if (musicBus) musicBus.gain.value = 0.6;
     enterStage(k, false);
-    if (k===0) showHint('', ['ثبّت إصبعك للصعود، وارفعه للانحناء','انقر للقفز فوق البراميل'], 6);
+    if(k===0)showHint('', ['الصعود تلقائي','المس للقفز واسحب للأسفل للانزلاق'],4.7);
     try { stage.focus({ preventScroll: true }); } catch (e) { /* تجاهل */ }
   }
   function toTitle() {
@@ -436,7 +433,7 @@
     document.body.classList.add('title');
     startEl.classList.remove('hide');
     hintEl.classList.add('gone'); bannerEl.classList.remove('on');
-    musicOn=false; buildChips(); updateRecord(); selectStage(unlocked);
+    startVista();musicOn=false; buildChips(); updateRecord(); selectStage(unlocked);
     try { playEl.focus({ preventScroll: true }); } catch (e) { /* تجاهل */ }
   }
   function relight() {
@@ -444,12 +441,12 @@
     lives = 3; stars = 0; starsEl.textContent = '✦ ' + num(0);
     things.length = 0;
     hitAt = -10; hurtUntil = time + 2.5; nextHaz = time + 3.5; nextStar = time + 3;
-    resetInput();mode='play'; resetBattle();drawLives(); hintEl.classList.add('gone');
+    resetRunner();mode='play';resetBattle();drawLives(); hintEl.classList.add('gone');
     if (musicBus) musicBus.gain.value = 0.6;
   }
   function startSummit() {
     resetInput();document.body.classList.add('summit');mode='summit'; endT = 0;
-    things.length = 0; keys.clear(); pointerDown = false;
+    things.length = 0;slideUntil=-1;gesture.hidden=true;
     musicOn = false;
     hintEl.classList.add('gone');
     if (runFrom === 0 && (bestTime === 0 || runTime < bestTime)) { bestTime = Math.max(1, Math.round(runTime)); save('suood-time', bestTime); newRecord = true; }
@@ -466,7 +463,7 @@
     try { againEl.focus({ preventScroll: true }); } catch (e) { /* تجاهل */ }
   }
   const danger=$('danger'), drawScene=window.lanternScene(canvas,gapAt,reduceMotion);
-  let prev=0,lastGapTip=-10,ambT=0,chirpT=4,flash=0,nextBolt=5;
+  let prev=0,ambT=0,chirpT=4,flash=0,nextBolt=5;
   let arrival=-20,openingHit=false;
   let nextAttack=Infinity,charge=-1,impact=-10,warning=-1;
   function endAttack(){
@@ -512,7 +509,7 @@
     }
     if(charge<0)return;
     const prev=charge;charge+=dt;
-    const k=charge<2?0:charge<2.51?1:2;
+    const k=charge<1.88?0:charge<2.51?1:2;
     if(warning!==k){
       warning=k;danger.hidden=k===2;danger.classList.toggle('now',k===1);
       if(k<2)danger.textContent=k?'اقفز الآن!':'استعدّ لضربة الوحش';
@@ -520,58 +517,135 @@
     }
     if(prev<2.51&&charge>=2.51){
       smash();
-      if(jumpY<4.5&&time>hurtUntil){
+      if(jumpY<3.4&&jumpVy<=0&&time>hurtUntil){
         hit('أصابتك ضربة الوحش');
         if(mode==='play')showHint('', ['اقفز عند ظهور «الآن» لتتفادى الضربة'],2.5);
       }else{
-        tone('sine',524,1100,.4,.12);liveEl.textContent='نجوت من الصدمة';
+        cleared();tone('sine',524,1100,.4,.12);liveEl.textContent='نجوت من الصدمة';
       }
     }
     if(prev<3.56&&charge>=3.56)surfSound();
     if(charge>=4.5){endAttack();nextAttack=p+(stagesInterval[curStage]||50)}
   }
   const stagesInterval=[62,58,53,48,44,40];
+  let introSeen=load('suood-intro',1)===1;
   const prologue=window.createPrologue?.({
     muted:()=>muted,sound:audioInit,
     ready:()=>{
+      introSeen=true;save('suood-intro',1);
       audioInit();beginRun(selStage);startMusic();
     }
   });
   playEl.addEventListener('click',()=>{
     if(mode!=='title'||prologue?.active)return;
     audioInit();
-    if(prologue&&selStage===0)prologue.start();
+    stopVista();
+    if(prologue&&selStage===0&&!introSeen)prologue.start();
     else{beginRun(selStage);startMusic()}
   });
   againEl.addEventListener('click',toTitle);
 
 
-  // Input is consumed by the simulation, so a burst of touch events cannot skip a hazard.
-  let pointerDown=false, dragMode=false, downAt=0, originX=0, originY=0, lastX=0, lastY=0, lastDragMoveAt=-500, primaryId=-1;
-  let jumpY=0, jumpVy=0, forceDuckUntil=0, pendingDistance=0, queuedJumpUntil=-1;
-  const keys=new Set(), climb=$('climb'), hop=$('hop'), guide=$('guide'), pause=$('pause');
-  let climbPointer=-1, paused=false, frameId=0;
-  const HOLD_SPEED=4.4, JUMP_FWD=3.3;
-  function advance(d){
-    if(mode!=='play'||!(d>0)||jumpY>0||jumpVy>0)return;
-    let np=p+d;
-    const g=nextGap(p);
-    if(g>=0&&np>g-.72){np=Math.max(p,g-.72);atGap=time;pendingDistance=0}
-    p=Math.min(np,I_END);
+  // Distance is measured in treads. An input changes the pose or vertical
+  // velocity, never the scroll rate. A step stays under a planted foot.
+  const slide=$('slide'), hop=$('hop'), guide=$('guide'), pause=$('pause');
+  const gesture=$('gesture'), chainEl=$('chain');
+  const GRAVITY=298, LIFT=112, ROLL=.88;
+  let jumpY=0,jumpVy=0,slideUntil=-1,queuedJumpUntil=-1,landingAt=-2;
+  let assist=false,paused=false,frameId=0,primaryId=-1,originX=0,originY=0;
+  let lastWheel=-1,chain=0,pulseAt=-2;
+  const bits=[];
+  const inAir=()=>jumpY>0||jumpVy>0;
+  const sliding=()=>time<slideUntil;
+  const pace=()=> (4.86+1.19*sstep(0,I_END,p))*(.52+.48*sstep(0,.9,runTime));
+  function burst(kind,size){
+    pulseAt=time;
+    if(reduceMotion)return;
+    for(let j=0;j<size;j++){
+      const id=Math.floor(time*4000)+97*j;
+      bits.push({q:p,at:time,y:jumpY,kind,u:hash(id),v:hash(id+1)});
+    }
+    if(bits.length>54)bits.splice(0,bits.length-54);
+  }
+  function resetChain(){
+    chain=0;chainEl.hidden=true;gesture.hidden=true;
+  }
+  function cleared(){
+    chain++;
+    chainEl.hidden=chain<2;
+    chainEl.textContent='×'+num(chain);
+    burst(1,10);
+    const hz=[523,659,784,988,1175][Math.min(4,chain-1)];
+    tone('sine',hz,0,.24,.055);
+    if(chain%3===0){
+      if(lives<3){
+        lives++;drawLives();liveEl.textContent='عادت إليك شعلة';
+      }else{
+        stars+=3;starsEl.textContent='✦ '+num(stars);
+      }
+      burst(2,18);tone('triangle',hz*1.5,0,.35,.055,.09);
+    }
+  }
+  function launch(auto=false){
+    assist=auto;
+    jumpVy=auto?63:LIFT;slideUntil=-1;queuedJumpUntil=-1;
+    if(!auto){tone('triangle',325,605,.13,.052);noise('highpass',1900,.14,.03)}
   }
   function triggerJump(){
     if(mode!=='play'||paused)return;
-    if(jumpY>0||jumpVy>0){
-      if(jumpVy<0 && jumpY<10)queuedJumpUntil=time+.14;
+    if(inAir()){
+      if(assist){launch();return}
+      if(jumpVy<0&&jumpY<12)queuedJumpUntil=time+.155;
       return;
     }
-    jumpVy=92;forceDuckUntil=0;pendingDistance=0;queuedJumpUntil=-1;
-    tone('triangle',320,620,.14,.08);
+    launch();
+  }
+  function roll(){
+    if(mode!=='play'||paused)return;
+    slideUntil=time+ROLL;queuedJumpUntil=-1;
+    if(inAir())jumpVy=Math.min(-168,jumpVy);
+    noise('bandpass',1250,.26,.062);
   }
   function resetInput(){
-    keys.clear();pointerDown=false;primaryId=-1;climbPointer=-1;pendingDistance=0;
-    dragMode=false;lastDragMoveAt=-500;queuedJumpUntil=-1;forceDuckUntil=0;
-    climb.classList.remove('held');hop.classList.remove('held');
+    primaryId=-1;queuedJumpUntil=-1;
+    slide.classList.remove('held');hop.classList.remove('held');
+  }
+  function motion(dt){
+    if(mode==='play'){
+      runTime+=dt;
+      const speed=pace();
+      // Short broken slabs are vaulted automatically. Starting a full jump
+      // during a vault works immediately, including on a new touch.
+      if(!inAir()){
+        const gap=Math.ceil(p+.42);
+        if(gapAt(gap)&&gap-p<=speed*.21)launch(true);
+      }
+      p=Math.min(I_END,p+speed*dt);
+    }
+    spd+=((p-lastP)/Math.max(dt,.001)-spd)*(1-Math.exp(-22*dt));lastP=p;
+    if(inAir()){
+      jumpY+=(jumpVy-GRAVITY*.5*dt)*dt;jumpVy-=GRAVITY*dt;
+      if(jumpY<=0){
+        jumpY=jumpVy=0;
+        if(mode==='play'){
+          const nearest=Math.round(p);
+          if(gapAt(nearest)&&!assist)launch(true);
+          else{
+            landingAt=time;assist=false;lastFoot=Math.floor(p+.55);footstep(1);
+            if(queuedJumpUntil>=time)launch();
+          }
+        }
+      }
+    }
+    const low=mode==='play'&&sliding()&&jumpY<5;
+    duckPose+=((low?1:0)-duckPose)*(1-Math.exp(-(low?34:23)*dt));
+    const step=Math.floor(p+.55);
+    if(mode==='play'&&step!==lastFoot&&!inAir()&&!low){lastFoot=step;footstep(step%2)}
+    while(bits.length&&time-bits[0].at>.72)bits.shift();
+  }
+  function resetRunner(){
+    resetInput();resetChain();bits.length=0;
+    jumpY=jumpVy=duckPose=0;slideUntil=-1;landingAt=pulseAt=-5;assist=false;
   }
   function schedule(){
     if(!frameId&&!paused&&!document.hidden&&mode!=='title'&&!endShown)frameId=requestAnimationFrame(frame);
@@ -603,80 +677,58 @@
   $('home').onclick=()=>closeGuide(true);
   function wake(){
     if(paused)return false;
-    if(mode==='dead'&&time-deadAt>.65){relight();return false}
+    if(mode==='dead'){
+      if(time-deadAt>.36)relight();
+      return false;
+    }
     return mode==='play';
   }
-  function press(e,target){
-    if(e.button!==0||!wake())return false;
-    try{target.setPointerCapture(e.pointerId)}catch{}
-    return true;
+  function pad(button,action){
+    button.onpointerdown=e=>{
+      if(e.button!==0||!wake())return;
+      try{button.setPointerCapture(e.pointerId)}catch{}
+      button.classList.add('held');action();
+    };
+    button.onpointerup=button.onpointercancel=button.onlostpointercapture=()=>button.classList.remove('held');
+    button.onclick=e=>{if(e.detail===0&&wake())action()};
   }
-  climb.onpointerdown=e=>{
-    if(climbPointer!==-1||!press(e,climb))return;
-    climbPointer=e.pointerId;climb.classList.add('held');
-  };
-  climb.onpointerup=climb.onpointercancel=climb.onlostpointercapture=e=>{
-    if(climbPointer===e.pointerId){climbPointer=-1;climb.classList.remove('held')}
-  };
-  hop.onpointerdown=e=>{if(press(e,hop)){hop.classList.add('held');triggerJump()}};
-  hop.onpointerup=hop.onpointercancel=hop.onlostpointercapture=()=>hop.classList.remove('held');
-  // A keyboard or assistive click does not dispatch a touch press.
-  hop.onclick=e=>{if(!e.detail&&wake())triggerJump()};
-  climb.onclick=e=>{if(!e.detail&&wake())pendingDistance=1};
+  pad(hop,triggerJump);pad(slide,roll);
+  // One gesture = one action. Decide on the first decisive vertical move.
+  // A tap is released immediately, without a long-press or double-tap timer.
   stage.onpointerdown=e=>{
-    if(!press(e,stage))return;
-    if(pointerDown||climbPointer!==-1){triggerJump();return}
-    pointerDown=true;primaryId=e.pointerId;dragMode=false;downAt=performance.now();
-    originX=lastX=e.clientX;originY=lastY=e.clientY;
+    if(e.button!==0||primaryId!==-1||!wake())return;
+    originX=e.clientX;originY=e.clientY;primaryId=e.pointerId;
+    try{stage.setPointerCapture(primaryId)}catch{}
   };
-  stage.onpointermove=e=>{
-    if(!pointerDown||e.pointerId!==primaryId)return;
-    const dx=e.clientX-lastX,dy=e.clientY-lastY;
-    // Ignore accumulated finger jitter while holding still.
-    if(!dragMode){
-      const slop=performance.now()-downAt>=175?23:10;
-      if(Math.hypot(e.clientX-originX,e.clientY-originY)<slop)return;
-      dragMode=true;
-    }
-    {
-      if(dy>9&&dy>Math.abs(dx)*1.4){forceDuckUntil=time+.36;pendingDistance=0}
-      else if(!jumpY&&!jumpVy){
-        pendingDistance=Math.min(1.5,pendingDistance+Math.hypot(dx,Math.min(0,dy))/(TREAD_PX));
-        lastDragMoveAt=performance.now();
-      }
-    }
-    lastX=e.clientX;lastY=e.clientY;
-  };
-  stage.onpointerup=stage.onpointercancel=stage.onlostpointercapture=e=>{
-    if(e.pointerId!==primaryId)return;
-    if(e.type==='pointerup'&&pointerDown&&!dragMode&&performance.now()-downAt<175)triggerJump();
-    pointerDown=false;primaryId=-1;pendingDistance=0;
-  };
+  function gestureInput(e,end){
+    if(primaryId!==e.pointerId)return;
+    const dx=e.clientX-originX,dy=e.clientY-originY;
+    if(Math.abs(dy)>=13&&Math.abs(dy)>.62*Math.abs(dx)){
+      primaryId=-1;
+      if(dy>0)roll();else triggerJump();
+    }else if(end){primaryId=-1;triggerJump()}
+  }
+  stage.onpointermove=e=>gestureInput(e,false);
+  stage.onpointerup=e=>gestureInput(e,true);
+  stage.onlostpointercapture=stage.onpointercancel=e=>{if(primaryId===e.pointerId)primaryId=-1};
   stage.addEventListener('wheel',e=>{
-    e.preventDefault();if(!wake()||jumpY>0||jumpVy>0)return;
-    pendingDistance=Math.min(2,pendingDistance+(Math.abs(e.deltaY)+Math.abs(e.deltaX))/80);
+    e.preventDefault();if(!wake()||Math.abs(e.deltaY)<5||time-lastWheel<.26)return;
+    lastWheel=time;if(e.deltaY<0)triggerJump();else roll();
   },{passive:false});
   window.addEventListener('keydown',e=>{
-    if(e.ctrlKey||e.metaKey||e.altKey||prologue?.active)return;
+    if(e.ctrlKey||e.metaKey||e.altKey||prologue?.active||guide.open)return;
     const key=e.key.toLowerCase();
-    if(guide.open)return;
     if(mode==='title'){
       if((key===' '||key==='enter')&&e.target===document.body&&!e.repeat){e.preventDefault();playEl.click()}
       return;
     }
     if(mode==='summit')return;
     if(key==='escape'||key==='p'){if(!e.repeat)openGuide();return}
-    if(e.target.closest('button') && key==='enter')return;
-    if(![' ','arrowup','arrowright','w','d','enter','arrowdown','s'].includes(key))return;
+    if(e.target.closest('button')&&(key==='enter'||key===' '))return;
+    if(![' ','arrowup','w','enter','arrowdown','s'].includes(key))return;
     e.preventDefault();
     if(e.repeat||!wake())return;
-    if(key===' ')triggerJump();
-    else if(key==='arrowdown'||key==='s'){forceDuckUntil=Infinity;pendingDistance=0}
-    else keys.add(key);
-  });
-  window.addEventListener('keyup',e=>{
-    const k=e.key.toLowerCase();keys.delete(k);
-    if(k==='arrowdown'||k==='s')forceDuckUntil=0;
+    if(key==='arrowdown'||key==='s')roll();else triggerJump();
   });
   window.addEventListener('blur',resetInput);
   document.addEventListener('visibilitychange',()=>{
@@ -687,44 +739,110 @@
       prev=performance.now();if(ac&&mode!=='title')ac.resume().catch(()=>{});schedule();
     }
   });
-
-  function landed() {
-    footstep(1);
-    // إن هبط فوق الفجوة أكمل إلى حافتها البعيدة
-    const g = Math.round(p);
-    if (gapAt(g)) p = g + 0.62;
+  // Predict contact in time, so a faster chapter still leaves a readable
+  // warning. Never ask for a roll where an automatic vault is required.
+  function spawnHazard(st){
+    if(p>I_END-19)return false;
+    const [barrels,birds,rocks]=STAGES[st].haz;
+    const pick=Math.random()*(barrels+birds+rocks);
+    const kind=pick<barrels?'barrel':pick<barrels+birds?'raven':'fall';
+    const speed=pace(),flying=kind==='raven',falling=kind==='fall';
+    const vq=falling?0:flying?3.35:2.94;
+    const eta=falling?1.81:1.52+.125*Math.random();
+    const q=falling?Math.round(p+speed*eta):p+(speed+vq)*eta;
+    const intercept=p+(q-p)*speed/(speed+vq);
+    for(let n=Math.floor(intercept)-4;n<=intercept+4;n++)if(gapAt(n))return false;
+    if(intercept+1>=(STAGE_START[curStage+1]??TOP_FLOOR)*N)return false;
+    things.push({kind,q,vq,y:q*SH+(falling?112:flying?22:6.7),ph:Math.random()*6,rot:0,
+      target:q*SH+3.6,drop:time+.72,ice:st===4,passed:false,broke:false});
+    if(flying)caw();
+    return true;
   }
-  function spawnHazard(st) {
-    if (p > I_END - 34) return;
-    const w = STAGES[st].haz;
-    let r = Math.random() * (w[0] + w[1] + w[2]);
-    if ((r -= w[0]) < 0) {
-      // برميل يتدحرج قافزاً على الدرجات نزولاً نحو المسافر
-      const q = Math.min(I_END - 2, p + 15 + Math.random() * 4);
-      things.push({ kind: 'barrel', q, vq: 5.4 + Math.min(2.4, st * 0.45), y: q * SH, lastBounce: Math.floor((q - p) / 1.7), passed: false, rot: 0, bounceH: 0 });
-    } else if ((r -= w[1]) < 0) {
-      // غراب يطير على ارتفاع الرأس
-      const q = Math.min(I_END - 2, p + 17 + Math.random() * 4);
-      things.push({ kind: 'raven', q, vq: 7 + st * 0.3, y: q * SH + 27, ph: Math.random() * 6, passed: false });
-      caw();
-    } else {
-      // حجر أو جليد يسقط حيث سيبلغ المسافر لو واصل
-      let q = Math.round(p + Math.max(2.5, spd * 1.75 + (Math.random() - 0.5) * 1.6));
-      if (gapAt(q)) q++;
-      if (q > I_END - 3) return;
-      things.push({ kind: 'fall', q, ty: q * SH, y: q * SH + 150, vy: 40, wait: 0.55, ice: st === 4, v: Math.random() < 0.5 ? 0 : 1 });
+  function spawnStar(kind){
+    // Low lines and high arcs both guide the next move.
+    const start=Math.round(p+10);
+    if(start+4>I_END-2)return;
+    const arc=kind==='star'&&Math.random()<.36&&!things.some(o=>o.kind==='raven');
+    for(let j=0;j<(kind==='ember'?1:3);j++){
+      const q=start+j*1.34;
+      things.push({kind,q,y:q*SH+(arc?[22,29,23][j]:[10,12,10][j]),arc});
     }
   }
-  function spawnStar(kind) {
-    let q = Math.round(p + 5 + spd + Math.random() * 8);
-    if (gapAt(q)) q++;
-    if (q > I_END - 4) return;
-    things.push({ kind, q, y: q * SH + 130, ty: q * SH, vy: 46, rest: 0 });
+  function indicator(kind){
+    if(!kind||mode!=='play'||charge>=0){gesture.hidden=true;return}
+    const duck=kind==='raven';
+    const action=duck?'down':'up';
+    if(gesture.hidden||gesture.dataset.direction!==action){
+      gesture.hidden=false;gesture.dataset.direction=action;
+      gesture.textContent=duck?'↓  انزلق':'↑  اقفز';
+    }
+  }
+  function contact(o,rel){
+    if(o.passed||mode!=='play'||rel>.54)return;
+    // Allow a late press through the back edge of the collision capsule.
+    const low=o.kind==='raven';
+    const safe=low ? sliding()&&jumpY<6 : jumpY>5.6||jumpVy>0;
+    if(safe){o.cleared=true}
+    if(rel>0 || (!o.cleared && rel>-.125*(pace()+o.vq)))return;
+    o.passed=true;
+    if(o.cleared){cleared();return}
+    if(time>hurtUntil){
+      hit(low?'أصابك غراب':o.kind==='barrel'?'أصابك برميل':o.ice?'أصابك الجليد':'أصابك حجر');
+    }
+  }
+  function obstacles(st,dt){
+    if(mode==='play'){
+      if(charge<0&&time>nextHaz&&p>STAGE_START[runFrom]*N+4){
+        const ev=STAGES[st].every;
+        nextHaz=time+(spawnHazard(st)?ev[0]+Math.random()*(ev[1]-ev[0]):.47);
+      }
+      if(time>nextStar){
+        spawnStar(lives<3&&Math.random()<.22?'ember':'star');
+        nextStar=time+3.4+Math.random()*1.6;
+      }
+    }
+    let cue='';
+    for(let i=things.length-1;i>=0;i--){
+      const o=things[i];
+      if(o.kind==='star'||o.kind==='ember'){
+        const d=o.q-p;
+        if(d< -2){things.splice(i,1);continue}
+        const dy=o.y-p*SH-jumpY-(sliding()?6:10);
+        if(mode!=='play'||Math.abs(d)>1.06||Math.abs(dy)>10)continue;
+        if(o.kind==='ember'){
+          if(lives<3){lives++;drawLives();liveEl.textContent='عادت إليك شعلة'}
+          else{stars++;starsEl.textContent='✦ '+num(stars)}
+          tone('triangle',440,880,.35,.07);
+        }else{
+          stars++;starsEl.textContent='✦ '+num(stars);
+          tone('sine',[659,784,880,988,1175][stars%5],0,.32,.055);
+        }
+        burst(0,6);things.splice(i,1);continue;
+      }
+      o.q-=o.vq*dt;
+      const rel=o.q-p;
+      if(rel< -10){things.splice(i,1);continue}
+      if(o.kind==='barrel'){
+        o.rot+=o.vq*dt*1.72;
+        o.y=o.q*SH+6.65+Math.sin(o.q*Math.PI*2)*.84;
+      }else if(o.kind==='raven'){
+        o.y=o.q*SH+22+Math.sin(time*6+o.ph)*1.8;
+      }else{
+        // The rock comes to rest before the runner reaches its marked step.
+        const u=clamp01((time-o.drop)/.61);
+        o.y=o.target+108*(1-u*u);
+        if(u===1&&!o.broke){o.broke=true;thud(290,.13,.065)}
+      }
+      contact(o,rel);
+      const lead=rel/(pace()+o.vq);
+      if(!o.passed&&lead<=.73&&lead>=-.085)cue=o.kind;
+    }
+    indicator(cue);
   }
   function hit(why) {
-    lives--; flamesLost++; drawLives();
+    resetChain();lives--; flamesLost++; drawLives();
     hitAt=time; hurtUntil = time + 2;
-    thud(900, 0.25, 0.5); tone('sawtooth', 220, 60, 0.35, 0.12); buzz(120);
+    thud(900, 0.25, 0.5); tone('sawtooth', 220, 60, 0.35, 0.12); buzz(36);
     if (lives <= 0) {
       resetInput();mode='dead'; deadAt = time;
       if (musicBus) musicBus.gain.value = 0.25;
@@ -735,6 +853,8 @@
       liveEl.textContent = 'انطفأت الشعلة';
     } else liveEl.textContent = why + '. بقي ' + num(lives);
   }
+  // Measure sustained cadence rather than a single pause during startup.
+  let quality=1,samples=0,slow=0;
   function frame(now) {
     frameId=0;
     if(paused || mode==='title' || document.hidden)return;
@@ -742,6 +862,13 @@
     // or the dodge window, and do not replay an entire tab suspension on return.
     const elapsed = Math.min(.20, Math.max(0, (now-prev)/1000));
     prev=now;
+    if(mode==='play'&&elapsed>.002){
+      if(elapsed>.028)slow++;
+      if(++samples>=27){
+        if(slow>16&&quality>.72)quality=quality>.9 ? .83 : .69;
+        samples=slow=0;
+      }
+    }
     const ticks=Math.max(1, Math.ceil(elapsed*60-1e-6)), dt=elapsed/ticks;
     for(let i=ticks-1;i>=0;i--) simulate(now-i*dt*1000,dt,i===0);
     schedule();
@@ -750,35 +877,7 @@
     time+=dt;
     if (time > hintUntil) { hintEl.classList.add('gone'); hintUntil = Infinity; }
 
-    // ---- الحركة ----
-    const airborne = jumpY > 0 || jumpVy > 0;
-    if (mode === 'play') {
-      runTime += dt;
-      const holding=climbPointer!==-1 || (pointerDown&&!dragMode&&now-downAt>=175);
-      if(time>=forceDuckUntil&&!airborne){
-        const drag=Math.min(pendingDistance,dt*8);
-        pendingDistance-=drag;
-        advance(Math.max(drag,(holding||keys.size)?HOLD_SPEED*dt:0));
-      }
-      if (airborne) p = Math.min(I_END, p + JUMP_FWD * dt);       // القفزة تحمله إلى الأمام
-    }
-    spd += ((p-lastP)/Math.max(dt,.001)-spd)*(1-Math.exp(-17*dt)); lastP=p;
-
-    if (airborne) {
-      jumpY += (jumpVy-130*dt)*dt; jumpVy-=260*dt;
-      if(jumpY<=0){jumpY=jumpVy=0;landed();if(queuedJumpUntil>=time)triggerJump()}
-    }
-    const blocked = time - atGap < 0.12;
-    const holding=climbPointer!==-1||(pointerDown&&!dragMode&&now-downAt>=175);
-    const dragging=pendingDistance>0||(pointerDown&&dragMode&&now-lastDragMoveAt<75);
-    isClimbing=mode==='play'&&time>=forceDuckUntil&&!blocked&&(holding||dragging||keys.size>0);
-    const targetDuck = (!isClimbing && jumpY <= 1 && mode === 'play') ? 1 : 0;
-    duckPose += (targetDuck - duckPose) * (1-Math.exp(-43*dt));
-    if (blocked && mode === 'play' && gapTips < 3 && time - lastGapTip > 5) {
-      gapTips++; lastGapTip = time;
-      showHint('', ['انقر لتقفز فوق الدرجة المكسورة'], 2.8);
-    }
-
+    motion(dt);
     // ---- القمة: شرارة من المشعل تشعل المنارة ----
     if (mode === 'play' && p >= I_END - 0.001 && jumpY <= 0) startSummit();
     let endK = 0, raise = 0;
@@ -795,7 +894,7 @@
     updateEnv(alt, endK);
     if (mode !== 'title') { onFloor(floor); updateProg(alt); }
     if(shake>0)shake=Math.max(0,shake-dt);
-    if(isClimbing&&Math.floor(p)!==lastFoot&&!airborne){lastFoot=Math.floor(p);footstep(lastFoot%2)}
+
     if(env.rain>.5&&(nextBolt-=dt)<0){nextBolt=5+Math.random()*6;thunder(.1);if(!reduceMotion)flash=.55*env.rain}
     flash*=Math.exp(-dt*4);
     ambT -= dt;
@@ -806,102 +905,13 @@
     }
 
     stormEvent(dt);
-    // ---- العقبات والنجوم ----
-    if (mode === 'play') {
-      if (charge<0 && time > nextHaz && p > STAGE_START[runFrom] * N + 4) {
-        spawnHazard(st);
-        const ev = STAGES[st].every;
-        nextHaz = time + ev[0] + Math.random() * (ev[1] - ev[0]);
-      }
-      if (time > nextStar) {
-        spawnStar(lives < 3 && Math.random() < 0.3 ? 'ember' : 'star');
-        nextStar = time + 3 + Math.random() * 4;
-      }
-    }
-    for (let i = things.length - 1; i >= 0; i--) {
-      const o = things[i];
-      if (o.kind === 'barrel') {
-        o.q -= o.vq * dt;
-        o.rot += o.vq * dt * 3.2;
-        if (o.q < p - 9) { things.splice(i, 1); continue; }
-        // يرتكز على الدرج قبل المسافر وبعده، ويعلو في قوس فوق موضعه
-        const relQ = o.q - p, bouncePeriod = 1.7;
-        o.bounceH = Math.abs(Math.cos(relQ * Math.PI / bouncePeriod)) * ((relQ > -1 && relQ < 1) ? 26 : 16);
-        o.y = o.q * SH + o.bounceH + 3;
-        const front=relQ>-1;
-        const bIdx = Math.floor((relQ + bouncePeriod * 0.5) / bouncePeriod);
-        if (bIdx !== o.lastBounce) {
-          o.lastBounce = bIdx;
-          if (front && Math.abs(relQ) < 9) {
-
-            thud(320, 0.09, Math.max(0.06, 0.24 * (1 - Math.abs(relQ) / 10)));
-          }
-        }
-        if (mode === 'play' && Math.abs(relQ) < 0.48) {
-          const safe = jumpY > 8.5 || !isClimbing || duckPose > 0.55;
-          if (!safe && time > hurtUntil) {
-
-            things.splice(i, 1);
-            hit('أصابك برميل');
-            continue;
-          } else if (!o.passed && relQ <= 0) { o.passed = true; tone('sine', 540, 760, 0.14, 0.06); }
-        }
-      } else if (o.kind === 'raven') {
-        o.q -= o.vq * dt;
-        if (o.q < p - 9) { things.splice(i, 1); continue; }
-        const relQ = o.q - p;
-        o.y = o.q * SH + 27 + Math.sin(time * 6 + o.ph) * 2.5;
-        if (mode === 'play' && !o.passed && Math.abs(relQ) < 0.5) {
-          // ينجو المنحني فقط؛ القافز يصطدم به
-          const safe = (!isClimbing || duckPose > 0.55) && jumpY < 6;
-          if (!safe && time > hurtUntil) {
-            things.splice(i, 1);
-            hit('أصابك غراب');
-            continue;
-          } else if (relQ <= 0) { o.passed = true; tone('sine', 540, 760, 0.14, 0.06); }
-        }
-      } else if (o.kind === 'fall') {
-        if (o.q < p - 4) { things.splice(i, 1); continue; }
-        if (o.wait > 0) {
-          o.wait -= dt;
-
-          continue;
-        }
-        o.vy += 170 * dt; o.y -= o.vy * dt;
-        if (o.y <= o.ty + 2) {
-
-          if (Math.abs(o.ty - meY) < 90) {
-            shake = Math.max(shake, 0.12);
-            if (o.ice) { tone('sine', 2600, 1700, 0.18, 0.06); tone('sine', 3300, 2100, 0.22, 0.05, 0.04); thud(600, 0.12, 0.2); }
-            else { thud(260, 0.3, 0.35); tone('sine', 90, 40, 0.25, 0.18); }
-          }
-          const struck = mode === 'play' && Math.abs(o.q - p) < 0.75 && jumpY < 14 && time > hurtUntil;
-          things.splice(i, 1);
-          if (struck) hit(o.ice ? 'أصابك الجليد' : 'أصابك حجر');
-        }
-      } else {
-        if (o.q < p - 3) { things.splice(i, 1); continue; }
-        if (o.rest === 0) { o.y -= o.vy * dt; if (o.y <= o.ty + 6) { o.y = o.ty + 6; o.rest = time; } }
-        if (mode === 'play' && Math.abs(o.q - p) < 0.9 && Math.abs(o.y - (meY + jumpY + 10)) < 22) {
-          if (o.kind === 'ember') {
-            if (lives < 3) { lives++; drawLives(); }
-            liveEl.textContent = 'عادت إليك شعلة';
-            tone('triangle', 440, 880, 0.35, 0.09);
-          } else {
-            stars++; starsEl.textContent = '✦ ' + num(stars);
-            const f0 = [659, 784, 880, 988, 1175][stars % 5];
-            tone('sine', f0, 0, 0.35, 0.08); tone('sine', f0 * 1.5, 0, 0.45, 0.05, 0.07);
-            if (stars % 3 === 0 && lives < 3) { lives++; drawLives(); liveEl.textContent = 'عادت إليك شعلة'; }
-          }
-          things.splice(i, 1);
-        }
-      }
-    }
+    obstacles(st,dt);
     if(!paint)return;
     const age=time-hitAt;
     const blink=!reduceMotion&&age>=0&&age<1.10&&age%.375<.105;
     drawScene({
-      p,spd,blink,jump:jumpY,duck:duckPose,raise,lit:mode!=='dead',
+      p,spd,blink,quality,jump:jumpY,vy:jumpVy,duck:duckPose,raise,landing:time-landingAt,
+      stride:p-STAGE_START[runFrom]*N,bits,pulse:time-pulseAt,lit:mode!=='dead',
       flash,shake:Math.max(0,shake)*3.7,env,things,st,finish:I_END,
       beacon:beaconGrow,strike:time-impact,attack:time-arrival<4.5?time-arrival:charge,time
     });
@@ -915,8 +925,33 @@
     el.style.animationDelay=-hash(i*7)*6+'s';
     $('embers').appendChild(el);
   }
+  const vistaCanvas=$('vistaCanvas');
+  const drawVista=window.lanternScene(vistaCanvas,()=>false,reduceMotion);
+  let menuFrame=0,paintedAt=-1000;
+  function menuTick(now){
+    menuFrame=0;
+    if(mode!=='title'||document.hidden||prologue?.active)return;
+    if(now-paintedAt>32){
+      paintedAt=now;
+      drawVista({menu:true,time:reduceMotion?1:now/1000,p:0,st:0,env:{chapter:0},things:[],
+        jump:0,spd:0,duck:0,raise:0,lit:true,attack:-1,flash:0,strike:100,finish:I_END});
+    }
+    if(!reduceMotion)menuFrame=requestAnimationFrame(menuTick);
+  }
+  function startVista(){
+    if(!menuFrame&&mode==='title'&&!prologue?.active){
+      paintedAt=-1000;menuFrame=requestAnimationFrame(menuTick);
+    }
+  }
+  function stopVista(){cancelAnimationFrame(menuFrame);menuFrame=0}
+  window.addEventListener('resize',startVista);
+  document.addEventListener('visibilitychange',()=>document.hidden?stopVista():startVista());
+  $('replayIntro').onclick=()=>{
+    if(!prologue||paused||mode!=='title')return;
+    closeGuide();stopVista();selectStage(0);audioInit();prologue.start();
+  };
   stage.inert=true;endEl.inert=true;
   buildChips(); updateRecord(); drawLives();
   starsEl.textContent='✦ '+num(0);
-  selectStage(unlocked);
+  selectStage(unlocked);startVista();
 })();

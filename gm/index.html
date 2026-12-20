@@ -6,13 +6,12 @@
 <meta name="theme-color" content="#070707">
 <title>صُعود | نداء الأعماق</title>
 <meta name="description" content="ساعد المسافر على صعود المنارة قبل أن يحطّمها وحش الأعماق.">
-<link rel="preload" href="beacon.webp" as="image" fetchpriority="high">
-<link rel="preload" href="soundings.webp" as="image">
+
 <link rel="preload" href="../sea/ruqaa.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="ascent.css?v=18">
-<script defer src="lantern.js?v=18"></script>
-<script defer src="storm.js?v=18"></script>
-<script defer src="ascent.js?v=18"></script>
+<link rel="stylesheet" href="ascent.css?v=19">
+<script defer src="lantern.js?v=19"></script>
+<script defer src="storm.js?v=19"></script>
+<script defer src="ascent.js?v=19"></script>
 </head>
 <body class="title">
 <svg class="sheet" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -25,23 +24,24 @@
   <symbol id="diamond" viewBox="0 0 20 20"><path fill="currentColor" stroke="none" d="M9 0h2v5h2v2h2v2h5v2h-5v2h-2v2h-2v5H9v-5H7v-2H5v-2H0V9h5V7h2V5h2z"/></symbol>
 </defs>
 </svg>
-<main id="stage" tabindex="0" role="application" aria-label="لعبة صعود. اضغط مطوّلاً للصعود، انقر للقفز، واترك الشاشة للانحناء">
+<main id="stage" tabindex="0" role="application" aria-label="لعبة صعود. يصعد المسافر تلقائياً. المس الشاشة أو اسحب للأعلى للقفز، واسحب للأسفل للانزلاق">
   <canvas id="c"></canvas>
 </main>
 <div class="hud">
   <span id="floor">الطابق ٠</span>
   <span class="lives" id="lives" role="img"></span>
-  <span id="stars">✦ ٠</span>
+  <span id="stars">✦ ٠</span><b id="chain" dir="ltr" hidden></b>
   <div id="prog" aria-hidden="true"></div>
 </div>
 <div id="banner"></div><div id="hint" class="gone"></div>
+<div id="gesture" hidden></div>
 <div class="pad">
-  <button id="climb" type="button"><svg><use href="#up"/></svg>صعود</button>
-  <button id="hop" type="button"><svg class="stroke"><use href="#jump"/></svg>قفز</button>
+  <button id="hop" type="button" aria-label="قفز"><svg class="stroke" viewBox="0 0 24 24"><path d="M4 18Q8 5 20 5m-6-3 7 3-3 7M3 22h6"/></svg>قفز</button>
+  <button id="slide" type="button" aria-label="انزلاق"><svg class="stroke" viewBox="0 0 24 24"><path d="M3 4q3 13 17 13m-5-5 6 5-6 5M3 21h7"/></svg>انزلاق</button>
 </div>
 <div id="start">
   <div class="vista" aria-hidden="true">
-    <img src="beacon.webp" alt="" fetchpriority="high">
+    <canvas id="vistaCanvas"></canvas>
     <div id="embers"></div>
   </div>
   <div class="menu">
@@ -83,12 +83,13 @@
   <h2 id="guideTitle">طريقة اللعب</h2>
   <p id="stepInfo"></p>
   <dl class="instructions">
-    <div><dt>صعود</dt><dd>اضغط باستمرار أو اسحب للأعلى <kbd>↑</kbd></dd></div>
-    <div><dt>قفز</dt><dd>انقر بسرعة أو اضغط زر القفز <kbd>Space</kbd></dd></div>
-    <div><dt>انحناء</dt><dd>ارفع إصبعك لتفادي الغربان <kbd>↓</kbd></dd></div>
+    <div><dt>الصعود</dt><dd>تلقائي، حتى فوق الفجوات الصغيرة.</dd></div>
+    <div><dt>القفز</dt><dd>المس أو اسحب للأعلى فوق البراميل والصخور. <kbd>↑</kbd></dd></div>
+    <div><dt>الانزلاق</dt><dd>اسحب للأسفل لتمرّ تحت الغربان. <kbd>↓</kbd></dd></div>
   </dl>
-  <p class="bonus">عندما يقترب مخلب الوحش، اقفز عند إشارة «الآن» لتتفادى الصدمة. كل ثلاث نجوم تعيد لك شعلة مفقودة.</p>
+  <p class="bonus">اقفز عند إشارة الوحش. كل ثلاث مراوغات متتالية تعيد شعلة، أو تمنحك ثلاث نجوم إذا اكتملت شعلاتك.</p>
   <button type="button" class="play" id="resume">فهمت</button>
+  <button type="button" id="replayIntro">مشاهدة المقدمة</button>
   <button type="button" id="home">العودة إلى البداية</button>
 </dialog>
 <div id="end" class="hide" aria-hidden="true">

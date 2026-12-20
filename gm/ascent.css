@@ -18,7 +18,7 @@ canvas{position:absolute;display:block;image-rendering:pixelated;pointer-events:
 #start.hide,#end.hide{opacity:0;visibility:hidden;pointer-events:none}
 .vista{position:absolute;pointer-events:none;transition:transform .66s var(--ease);transform-origin:38% 46%}
 .hide .vista{transform:scale(1.42)}
-.vista img{width:100%;height:100%;object-fit:cover;object-position:20% 43%;display:block}
+
 .vista:after{position:absolute;content:"";inset:0;background:linear-gradient(90deg,transparent 45%,#1313130a 54%,#13131338 76%),linear-gradient(0deg,#10101083,transparent 18%)}
 #embers{position:absolute;inset:0;overflow:hidden}
 #embers i{position:absolute;background:#c7c7c7;width:3px;height:3px;box-shadow:0 0 6px #919191;animation:drift 6s linear infinite both}
@@ -108,7 +108,7 @@ kbd{display:block;direction:ltr;font:13px monospace;color:#cacaca}
 @media (max-width:600px){.hud{gap:12px;font-size:14px;justify-content:space-around}.tools{left:12px;gap:6px}.tools button{width:40px;height:40px}.hud{left:108px;right:10px;height:40px}#lives{gap:2px}#lives svg{width:15px;height:22px}#hint{font-size:14px}.pad button{height:55px;min-width:102px}}
 @media (max-aspect-ratio:11/10) {
   .vista{height:63%}
-  .vista img{object-position:20% 53%}
+
   .vista:after{background:linear-gradient(transparent 72%,var(--night))}
   .menu{width:min(82vw,376px);top:auto;left:50%;bottom:calc(var(--bottom) + 24px);transform:translateX(-50%);gap:2vh}
   .heading h1{font-size:clamp(62px,11.6vh,120px);line-height:1.37}
@@ -149,7 +149,7 @@ kbd{display:block;direction:ltr;font:13px monospace;color:#cacaca}
  #hint{bottom:8px;font-size:13px;max-width:52vw;padding:6px}
  .pad{bottom:9px}
  .pad button{min-width:86px;height:48px;font-size:15px}
- .vista img{object-position:20% 32%}
+
  .heading h1{font-size:17vh}
  #record{font-size:11px}
 }
@@ -162,7 +162,7 @@ kbd{display:block;direction:ltr;font:13px monospace;color:#cacaca}
 :root{--night:#0d0d0d;--paper:#ebebeb;--gold:#bebebe;--dim:#cdcdcd}
 #start{isolation:isolate}
 .vista{transform-origin:36% 47%;background:#101010}
-.vista img{object-position:65% 35%}
+
 .vista:after{background:linear-gradient(90deg,#0f0f0f11 42%,#0b0b0bbb 79%,#0b0b0bdb),linear-gradient(0deg,#09090990,transparent 24%)}
 .menu{left:80%;width:min(30vw,408px);top:50%;gap:clamp(24px,5vh,60px)}
 .heading h1{background-image:linear-gradient(#efefef 35%,#c7c7c7 57%,#757575 86%);filter:drop-shadow(0 2px 2px #161616) drop-shadow(0 2px 20px #090909);font-size:min(11.4vw,17.8vh)}
@@ -190,7 +190,7 @@ kbd{display:block;direction:ltr;font:13px monospace;color:#cacaca}
 #ticker{position:absolute;bottom:0;width:100%;height:2px;transform-origin:right;transform:scaleX(0);background:#b2b2b2}
 body.title .hud,body.title .pad,body.title #stage,body.title #danger,body.paused #danger{display:none}
 @media(max-aspect-ratio:11/10){
- .vista{height:60%}.vista img{object-position:39% 17%}.vista:after{background:linear-gradient(transparent 70%,#0c0c0c88 88%,var(--night))}
+ .vista{height:60%}.vista:after{background:linear-gradient(transparent 70%,#0c0c0c88 88%,var(--night))}
  .menu{top:auto;left:50%;width:min(84vw,376px);gap:1.5vh;bottom:calc(var(--bottom) + 24px)}
  .heading h1{font-size:clamp(67px,11.6vh,122px);line-height:1.38}
  .heading p{font-size:14px}
@@ -213,7 +213,7 @@ body.title .hud,body.title .pad,body.title #stage,body.title #danger,body.paused
 #whisper{font:700 clamp(23px,4vh,39px)/1.56 var(--serif);text-shadow:0 1px 8px #000;position:absolute;bottom:14%;width:100%;text-align:center;opacity:0;transition:opacity .7s}
 #whisper.speak{opacity:1}
 .vista{background:#030303}
-.vista img{object-position:42% 29%}
+
 .vista:after{background:linear-gradient(90deg,transparent 47%,#01010122 62%,#030303ac 83%),linear-gradient(0deg,#04040480,transparent 22%)}
 .heading h1{background:linear-gradient(#fff 41%,#dedede 76%,#969696);background-clip:text;-webkit-background-clip:text;filter:drop-shadow(0 0 24px #fff3)}
 #embers i,#embers i.star{background:#f8f8f8;box-shadow:0 0 6px white}
@@ -233,7 +233,7 @@ body.title .hud,body.title .pad,body.title #stage,body.title #danger,body.paused
 .pad button,.pad button:first-child,.tools button{border:1px solid #ffffff7d;color:#fff;background:#070707ad;border-radius:0}
 .pad button.held,.pad button:active{color:#111;background:#eee}
 @media(max-aspect-ratio:11/10){
- .vista{height:56%}.vista img{object-position:31% 23%}
+ .vista{height:56%}
  .vista:after{background:linear-gradient(transparent 65%,#06060660 80%,var(--night))}
  .menu{width:min(84vw,356px)}
  #stages{gap:clamp(10px,3.22vw,18px)}
@@ -250,3 +250,21 @@ body.title .hud,body.title .pad,body.title #stage,body.title #danger,body.paused
   #scene:not([hidden]){animation:inkReveal .78s ease both}
   @keyframes inkReveal{from{opacity:0}to{opacity:1}}
 }
+
+/* One-hand controls, with direct buttons for players who prefer them. */
+#stage,#stage:active{cursor:pointer}
+#vistaCanvas{width:100%;height:100%;inset:0;image-rendering:auto}
+#gesture,#chain{position:fixed;z-index:3;pointer-events:none;color:#fff;text-shadow:0 1px 5px #000,0 1px 12px #000}
+#gesture{bottom:calc(var(--bottom) + 86px);left:50%;padding:6px 26px;transform:translateX(-50%);font-size:18px;white-space:nowrap;background:linear-gradient(90deg,transparent,#090909dd 19% 81%,transparent)}
+#chain{right:max(env(safe-area-inset-right),22px);top:calc(var(--top) + 64px);font:600 16px Alexandria,sans-serif;letter-spacing:.05em}
+#replayIntro{display:block;color:#ddd;margin:14px auto 0;padding:6px 9px}
+.paused #replayIntro,.paused #gesture,.summit #gesture,.title #gesture,body:has(#gesture:not([hidden])) #hint:not(.wait){display:none}
+.pad button,.pad button:first-child{min-width:98px;min-height:47px;height:51px;border:1px solid #ffffff57;background:linear-gradient(#28282844,#101010aa);font-size:15px;border-radius:26px;touch-action:none}
+.pad button svg{width:19px;height:19px}
+.pad button:active,.pad button.held{background:#eaeaea;color:#090909}
+@media(max-height:490px){#hint,#gesture{bottom:var(--bottom);max-width:52vw}#hint.wait{bottom:31%}.pad button,.pad button:first-child{height:44px;min-height:44px;min-width:84px}}
+@media(prefers-reduced-motion:no-preference){#gesture:not([hidden]){animation:guideIn .14s ease-out both}}
+@keyframes guideIn{from{opacity:0;transform:translate(-50%,5px)}to{opacity:1;transform:translate(-50%,0)}}
+@media(pointer:coarse),(max-width:540px){.instructions kbd{display:none}}
+.instructions kbd{margin-top:2px}
+@media(min-width:541px){.instructions kbd{display:inline-block;padding:0 .23em}}
