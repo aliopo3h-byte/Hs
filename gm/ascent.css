@@ -239,3 +239,14 @@ body.title .hud,body.title .pad,body.title #stage,body.title #danger,body.paused
  #stages{gap:clamp(10px,3.22vw,18px)}
 }
 @media(max-height:490px){#hint{padding:6px 12px}#danger{top:56px}}
+
+/* A change of chapter never occludes the playable silhouette. */
+@media(prefers-reduced-motion:no-preference){
+  #banner{transform:translate(-50%,.36em);transition:opacity 1.22s ease,transform 1.35s var(--ease)}
+  #banner.on{transition-delay:.12s}
+  #hint:not(.wait){transition:opacity .64s,transform .78s var(--ease)}
+  #start{transition:visibility .8s,opacity .8s ease}
+  .hide .vista{transform:scale(1.13);transition:transform 1s ease-out}
+  #scene:not([hidden]){animation:inkReveal .78s ease both}
+  @keyframes inkReveal{from{opacity:0}to{opacity:1}}
+}

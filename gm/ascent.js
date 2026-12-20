@@ -53,36 +53,42 @@
   }
 
   // ---------- حالة الجو: تتغيّر بانسياب مع الارتفاع ----------
-  const env = { over: 0, rain: 0, snow: 0, aur: 0, dawn: 0, sea: 0, mist: 0, fly: 0, leaf: 0, rune: 0, moon: 1, star: 1 };
-  function updateEnv(alt, endK) {
-    const B = STAGE_START;
-    env.over = sstep(B[3] - 2.5, B[3] + 0.4, alt) * (1 - sstep(B[4] - 0.6, B[4] + 0.9, alt));
-    env.rain = sstep(B[3], B[3] + 0.8, alt) * (1 - sstep(B[4] - 0.7, B[4] + 0.3, alt));
-    env.snow = sstep(B[4] + 0.1, B[4] + 1, alt) * (1 - sstep(B[5] - 0.3, B[5] + 1.2, alt));
-    env.aur = sstep(B[4] + 0.6, B[4] + 2, alt) * (1 - sstep(B[5] - 0.8, B[5] + 0.6, alt));
-    env.sea = sstep(B[4] - 0.4, B[4] + 1.2, alt);
-    env.dawn = clamp01(sstep(B[5], TOP_FLOOR, alt) * 0.5 + endK * 0.5);
-    env.mist = sstep(0.7, 2, alt) * (1 - sstep(B[3] - 2, B[3], alt));
-    env.fly = 1 - sstep(B[2] - 1.5, B[2], alt);
-    env.leaf = sstep(B[1], B[1] + 0.8, alt) * (1 - sstep(B[2] - 0.6, B[2] + 0.4, alt));
-    env.rune = sstep(B[2], B[2] + 0.8, alt) * (1 - sstep(B[3] - 0.6, B[3] + 0.4, alt));
-    // Stage selection starts in that stage's own weather, including on a fresh visit.
-    const stage=stageOfFloor(Math.floor(alt));
-    env.chapter=stage>runFrom?stage-1+sstep(0,.65,alt-B[stage]):stage;
-    if(stage===runFrom&&alt<B[stage]+1.2){
-      if(stage===1)env.leaf=1;
-      if(stage===2)env.rune=1;
-      if(stage===3)env.rain=1;
-      if(stage===4)env.snow=1;
+  // The rules change at a landing. Its weather starts a little below it and
+  // settles above it. Starting from a saved chapter skips only the approach.
+  const BLEND_STEPS=18;
+  const env={chapter:0,over:0,rain:0,snow:0,dawn:0,fly:0,leaf:0,rune:0,mist:0};
+  function chapterAt(step){
+    let chapter=runFrom;
+    for(let i=runFrom+1;i<STAGES.length;i++){
+      const delta=step-N*STAGE_START[i];
+      if(delta<=-BLEND_STEPS)break;
+      if(delta>=BLEND_STEPS){chapter=i;continue}
+      chapter=i-1+sstep(-BLEND_STEPS,BLEND_STEPS,delta);
+      break;
     }
-    if(stage===5)env.dawn=Math.max(env.dawn,.64+.34*sstep(B[5],TOP_FLOOR,alt));
-    env.moon = 1 - env.over;
-    env.star = (1 - env.over) * (1 - env.dawn * 0.9);
+    return chapter;
   }
+  env.at=chapterAt;
+  function updateEnv(alt,endK){
+    const chapter=chapterAt(alt*N);
+    env.chapter=chapter;
+    // Overlap rain and flurries during the freeze. Each has its own motion.
+    env.over=sstep(2,2.82,chapter)*(1-sstep(3.13,4,chapter));
+    env.rain=sstep(2.09,2.98,chapter)*(1-sstep(3.16,3.94,chapter));
+    env.snow=sstep(3.04,3.89,chapter)*(1-sstep(4.08,4.93,chapter));
+    env.leaf=sstep(.06,.9,chapter)*(1-sstep(1.14,1.95,chapter));
+    env.rune=sstep(1.13,2,chapter)*(1-sstep(2.02,2.87,chapter));
+    env.fly=1-sstep(1.21,2,chapter);
+    env.dawn=.64*sstep(4.05,4.94,chapter)+.24*sstep(STAGE_START[5],TOP_FLOOR,alt)+.12*endK;
+    // Soft travelling veil, zero at both ends of every crossing.
+    const progress=chapter-Math.floor(chapter);
+    env.mist=16*progress*progress*(1-progress)*(1-progress);
+  }
+
   // ---------- الصوت: مؤثرات، أجواء لكل مرحلة، وموسيقى ----------
   let ac = null, master = null, musicBus = null, noiseBuf = null, muted = false, musicTimer = 0;
   let windGain = null, windLp = null, rainGain = null, humGain = null;
-  let musicStage = 0, musicOn = true;
+  let musicOn = true;
   try { muted = localStorage.getItem('suood-mute') === '1'; } catch (e) { muted = false; }
   muteEl.setAttribute('aria-pressed', String(muted));
   function audioInit() {
@@ -160,9 +166,10 @@
   const buzz = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* تجاهل */ } };
   // وقع القدم يتبدّل مع الأرض: حجر، ماء، ثلج
   function footstep(odd) {
-    if (env.snow > 0.5) noise('lowpass', odd ? 700 : 850, 0.09, 0.07);
-    else if (env.rain > 0.5) { noise('bandpass', odd ? 1500 : 1900, 0.045, 0.045); noise('highpass', 3200, 0.05, 0.02); }
-    else noise('bandpass', odd ? 1500 : 1900, 0.045, 0.05);
+    const ice=env.snow, wet=(1-ice)*env.rain, dry=1-wet-ice;
+    if(ice>.01)noise('lowpass',odd?700:850,.09,.07*ice);
+    if(wet>.01){noise('bandpass',odd?1500:1900,.045,.045*wet);noise('highpass',3200,.05,.02*wet)}
+    if(dry>.01)noise('bandpass',odd?1500:1900,.045,.05*dry);
   }
   function thunder(delay) {
     noise('bandpass', 900, 0.2, 0.22, delay);
@@ -217,25 +224,35 @@
     o.connect(f); f.connect(g); g.connect(musicBus);
     o.start(t); lfo.start(t); o.stop(t + dur + 0.05); lfo.stop(t + dur + 0.05);
   }
-  function scheduleBar(idx, t0) {
-    const bar = BARS[idx % 16], ch = CHORD[bar[0]], ar = ARR[musicStage] || ARR[0];
-    pluck(NT[ch[0]], t0, BEAT * 2.6, ar.bass);
-    if (ar.full) { for (let b = 1; b <= 2; b++) for (const nme of ch[1]) pluck(NT[nme], t0 + b * BEAT, BEAT * 1.1, 0.03); }
-    else pluck(NT[ch[1][1]], t0 + 2 * BEAT, BEAT * 1.4, 0.035);
-    if (ar.mel === 'bell') {
-      // أجراس متباعدة: نغمة اللحن الأولى فقط، طويلة
-      if (idx % 2 === 0) pluck(NT[bar[1]] * 2, t0, BEAT * 3.2, 0.05);
-      else pluck(NT[bar[1]], t0 + BEAT, BEAT * 2.4, 0.06);
-      return;
+  function scheduleBar(idx,t0){
+    const a=Math.floor(env.chapter), b=Math.min(a+1,ARR.length-1);
+    const u=env.chapter-a, left=ARR[a],right=ARR[b];
+    const bar=BARS[idx%16],ch=CHORD[bar[0]];
+    pluck(NT[ch[0]],t0,BEAT*2.6,left.bass*(1-u)+right.bass*u);
+    const chords=Number(left.full)*(1-u)+Number(right.full)*u;
+    if(chords>.005)for(let beat=1;beat<=2;beat++){
+      for(const note of ch[1])pluck(NT[note],t0+beat*BEAT,BEAT*1.1,.03*chords);
     }
-    let t = t0;
-    for (let i = 1; i < bar.length; i += 2) {
-      const dur = bar[i + 1] * BEAT, f = NT[bar[i]] * ar.oct;
-      if (ar.mel === 'pluck' || ar.mel === 'both') pluck(f, t, Math.max(0.9, dur * 1.5), ar.oct > 1 ? 0.07 : 0.12);
-      if (ar.mel === 'reed' || ar.mel === 'both') reed(f, t, dur * 0.96, ar.mel === 'both' ? 0.032 : 0.05);
-      t += dur;
+    if(chords<.995)pluck(NT[ch[1][1]],t0+2*BEAT,BEAT*1.4,.035*(1-chords));
+    // Both instruments share the beat and harmony while one recedes.
+    function voice(ar,gain){
+      if(gain<.005)return;
+      if(ar.mel==='bell'){
+        if(idx%2===0)pluck(NT[bar[1]]*2,t0,BEAT*3.2,.05*gain);
+        else pluck(NT[bar[1]],t0+BEAT,BEAT*2.4,.06*gain);
+        return;
+      }
+      let time=t0;
+      for(let i=1;i<bar.length;i+=2){
+        const dur=bar[i+1]*BEAT, f=NT[bar[i]]*ar.oct;
+        if(ar.mel==='pluck'||ar.mel==='both')pluck(f,time,Math.max(.9,dur*1.5),gain*(ar.oct>1?.07:.12));
+        if(ar.mel==='reed'||ar.mel==='both')reed(f,time,dur*.96,gain*(ar.mel==='both'?.032:.05));
+        time+=dur;
+      }
     }
+    voice(left,1-u);voice(right,u);
   }
+
   function startMusic() {
     if (!ac || musicTimer) return;
     barTime = ac.currentTime + 0.12;
@@ -354,12 +371,12 @@
     stageNameEl.appendChild(sp);
     const label=document.createElement('strong');label.textContent=STAGES[k].name;stageNameEl.appendChild(label);
     p = STAGE_START[k] * N + (k ? 0.3 : 0); lastP = p; spd = 0;
-    reached = STAGE_START[k]; curStage = k; musicStage = k;
+    reached = STAGE_START[k]; curStage = k;
     things.length = 0;
   }
 
   function enterStage(st, arrived) {
-    curStage = st; musicStage = st;
+    curStage = st;
     if (st > unlocked) { unlocked = st; save('suood-stage', unlocked); }
     if(arrived)banner(STAGES[st].name, 'المرحلة ' + ORD[st]);
     showHint('', [STAGES[st].tip], 6);
@@ -368,7 +385,7 @@
       resetBattle();
       lives = 3; drawLives();
       liveEl.textContent = 'المرحلة ' + ORD[st] + '، ' + STAGES[st].name + '. عادت شعلاتك';
-      tone('sine', 392, 0, 0.5, 0.07); tone('sine', 523, 0, 0.5, 0.07, 0.12); tone('sine', 659, 0, 0.6, 0.07, 0.24); tone('sine', 784, 0, 0.9, 0.07, 0.36);
+      for(const [i,hz] of [392,523,659,784].entries())tone('sine',hz,0,1.4,.028+i*.006,.21+i*.28);
     }
   }
   function onFloor(k) {
@@ -397,6 +414,7 @@
     shownFloor = -1; progKey = -1; hitAt = -10; hurtUntil = 0; jumpY = 0; jumpVy = 0; gapTips = 0;
     endT = 0; beaconLit = false; beaconGrow = 0; endShown = false; musicOn = true;
     mode = 'play';
+    updateEnv(p/N,0); ambT=0;
     resetInput(); shake=0; atGap=-10; duckPose=0; lastFoot=Math.round(p);
     stage.inert=false; startEl.inert=true; endEl.inert=true;
     prev=performance.now();schedule();
@@ -778,7 +796,7 @@
     if (mode !== 'title') { onFloor(floor); updateProg(alt); }
     if(shake>0)shake=Math.max(0,shake-dt);
     if(isClimbing&&Math.floor(p)!==lastFoot&&!airborne){lastFoot=Math.floor(p);footstep(lastFoot%2)}
-    if(env.rain>.5&&(nextBolt-=dt)<0){nextBolt=5+Math.random()*6;thunder(.1);if(!reduceMotion)flash=.55}
+    if(env.rain>.5&&(nextBolt-=dt)<0){nextBolt=5+Math.random()*6;thunder(.1);if(!reduceMotion)flash=.55*env.rain}
     flash*=Math.exp(-dt*4);
     ambT -= dt;
     if (ambT <= 0) { ambT = 0.5; setAmbience(); }
