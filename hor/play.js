@@ -1,28 +1,32 @@
 'use strict';
 // Units along the channel are metres, never animation frames.
-const hangTime=.646, strikeLead=42, sight=53, duskEnd=1440, finishLine=2700, rushLife=2.5, freeGap=32;
+const hangTime=.646, strikeLead=42, sight=53, duskEnd=1440, firstLight=2240, finishLine=2700, rushLife=2.5, freeGap=32;
+let countdown=0;
 let ready=false,prev=0,focusLane=0,vx=0,down=null,buttonFn,hintUntil=0;
 let jumpT=-1,queuedJump=false,checkpoint=0,totalBefore=0,stageAge=0,missed=0;
 let landing=0, attack=null, dodgeCount=0, firstUnresolved=0;
-let lastRead='',lastView='',mustPaint=true,slow=0;
+let lastRead='',lastView='',mustPaint=true,slow=0,marketFrame=0;
 const setVisible=(id,b)=>{const el=$(id);if(el.hidden===b)el.hidden=!b};
 const setText=(id,s)=>{if($(id).textContent!==s)$(id).textContent=s};
 const reaches=[
- {at:0,name:'هور ميسان',line:'صيد ٦ ورا بعض واندفع',image:'sunrise',water:545,focus:.46,light:.648},
- {at:420,name:'درب القصب',line:'اتبع السمچ بين الشباچ',image:'grove',water:463,focus:.49,light:.52},
- {at:900,name:'شط الغروب',line:'الجذوع تقاربت، خليك مستعد',image:'dusk',water:584,focus:.50,light:.5},
- {at:duskEnd,name:'تل حفيظ',line:'راوغ المخالب واتبع السمچ',image:'night',water:584,focus:.66,light:.5},
- {at:2040,name:'العاصفة',line:'الهجمات أسرع، راقب الضفّتين',image:'storm',water:570,focus:.63,light:.654}
+ {at:0,name:'هور ميسان',line:'صيد ٦ ورا بعض واندفع'},
+ {at:420,name:'درب القصب',line:'اتبع السمچ بين الشباچ'},
+ {at:900,name:'شطّ البردي',line:'غربت الشمس، دير بالك عالجذوع'},
+ {at:duskEnd,name:'تل حفيظ',line:'راوغ المخالب واتبع السمچ'},
+ {at:2040,name:'العاصفة',line:'الهجمات أسرع، راقب الضفّتين'}
 ];
-let zone=0,launchZone=0,bankedDodges=0;
-const place=()=>reaches[zone].name;
-const cruise=()=>12+12*(meters/finishLine)+min(3,(lap-1)*1.25)+kit.sail*.05*(12+12*meters/finishLine);
-const danger=()=>clamp((meters-duskEnd)/(finishLine-duskEnd));
+let gateRun=0,cleanDodges=0,zone=0,launchZone=0,bankedDodges=0;
+const place=()=>meters>=firstLight?'درب المضيف':reaches[zone].name;
+const cruise=()=>(12.45+14.1*meters/finishLine)*(1+kit.sail*.05)+min(3,(lap-1)*1.25);
+const danger=()=>clamp((meters-duskEnd)/(firstLight-duskEnd));
 const distance=()=>max(0,Math.floor(totalBefore+meters-(kind==='challenge'?duskEnd:0)));
 const stats=()=>numbers(distance())+' م  ·  '+numbers(catchCount)+' سمچة  ·  '+numbers(profit)+' عملة';
 function view(s){
  state=s;down=null;$('stage').scrollTop=0;
  syncSong();muteUI();
+ setVisible('departure',s==='run'&&countdown>0);
+ setVisible('detail',s==='paused'||s==='help');
+ qualityLabel();
  const market=s==='shop';
  let game=!['menu','help','shop'].includes(s);
  if(s!=='run'){stopScore(s==='paused');if(unwritten)persist()}
@@ -37,7 +41,7 @@ function view(s){
  setVisible('hold',s==='run');setVisible('hint',s==='run'&&age<hintUntil);
  if(bass&&s!=='run')bass.gain.setTargetAtTime(.0001,audioCtx.currentTime,.35);
  $('cue').classList.toggle('on',(s==='run'||s==='home')&&age<cueUntil);
- if(dialog)$('okay').focus({preventScroll:true});
+ if(dialog){$('modal').querySelector?.('section')?.scrollTo?.(0,0);$('okay').focus({preventScroll:true})}
  mustPaint=true
 }
 function card(s,k,h,m,r,a,fn,extra='',other=null){
@@ -82,29 +86,30 @@ function instructions(){
  const body='<p>المشحوف يمشي وحده. اسحب للجانبين أو المس المسار. انقز لفوگ فوق الجذوع والشباچ وحزم القصب. <b>الجاموس والسدّة</b> لازم تلتفّ عليهم.</p>'+
  '<p>صيد ٦ ورا بعض حتى تندفع. كل سمچة بعملة والقصبة الذهبية بـ١٠. طوّر مشحوفك من السوق.</p>'+
  '<p><b>بعد ١٢ صيدة</b> اسحب لجوه أو اضغط الشبچة حتى تصيد بكل المسارات وتاخذ ضعف العملات لـ٤ ثواني. انقز للفانوس حتى تحمي نفسك من ضربة.</p>'+
- '<p>الرحلة ٢٧٠٠ متر بخمس مناطق. عند ١٤٤٠ متر يطاردك جنّ تل حفيظ. <b>ابتعد عن الماي الأحمر</b> واتبع السمچ حتى تفلت.</p>';
- card('help','طر الهور','شلون ألعب؟',body,'بالأسهم تتحرّك، سهم لتحت للشبچة، و P للتوقف.','يلا نجدّف',()=>start())
+ '<p>الرحلة ٢٧٠٠ متر بخمس مناطق. عند ١٤٤٠ متر يطاردك جنّ تل حفيظ. <b>ابتعد عن الماي الأحمر</b> واتبع السمچ حتى تفلت. كل ٣ مراوغات متتالية تربح ٥ عملات، وبأوّل ضو يختفي الجن. اعبر ٣ فتحات قصب ورا بعض حتى تندفع صوب المضيف.</p>'+
+ '<p><a href="credits.html" target="_blank" rel="noopener" style="color:#b0f5e5;text-decoration:underline">مصادر المشحوف والتضاريس</a></p>';
+ card('help','طر الهور','شلون ألعب؟',body,'بالأسهم تتحرّك، سهم لتحت للشبچة، و P للتوقف.','يلا نجدّف',()=>depart())
 }
 // Plan an adjacent path first. Obstacles are only placed after all safe lanes are known.
 function route(){
  const a=[];
  let bank=random()<.5?-1:1;
  for(let part=zone;part<reaches.length;part++){
-  const from=reaches[part].at,end=reaches[part+1]?.at??finishLine;
+  const from=max(meters,reaches[part].at),end=reaches[part+1]?.at??finishLine;
   const rows=[];
   let nextAttack=part===3?3:part===4?3:Infinity;
-  for(let at=from+(part?25:20);at<end-18;){
+  for(let at=from+(part?25:20);at<end-(part===4?66:18);){
    let n=rows.length;
    let r={at};
-   if(n===nextAttack&&at+20<end){
+   if(n===nextAttack&&at+20<min(end,firstLight)){
     r.side=bank; r.lane=-bank;
     rows[n-1].lane=-bank;
     rows[n-2].lane=0;
-    bank=-bank;nextAttack+=part===3?4:3
+    bank=-bank;nextAttack+=3
    }
    rows.push(r);
-   // As speed increases the available time per bend falls from 2.5 s to about 0.9 s.
-   at+=30-8.4*at/finishLine+random()*1.6-.8
+   // As speed increases the available time per bend falls from 2.3 s to about 0.8 s.
+   at+=max(20.75,29-10.1*at/finishLine+random()*2.6-1.3)
   }
   let last=0;
   rows.forEach((r,n)=>{
@@ -118,37 +123,46 @@ function route(){
     const avoid=next?.side?-next.side:prior?.side?-prior.side:rows[n+2]?.side?-rows[n+2].side:null;
     const options=[-1,0,1].filter(v=>v!==lane&&v!==avoid&&(!next?.side||v!==0));
     if(random()<.5)options.reverse();
-    const double=clamp(.06+.79*at/finishLine+.06*(lap-1),0,.92);
-    const passage=part<3&&n>=4&&n%5===4;
+    const double=clamp(.17+.91*at/finishLine+.075*(lap-1),0,.92);
+    // At sunrise the chase gives way to slalom runs. The lane of
+    // fish always threads the two walls, even at full sail.
+    const sprint=at>firstLight+46;
+    const passage=sprint?n%5<3:part<3&&n>=4&&(n%5===4||(part===2&&n%5===0));
     const count=passage?2:options.length>1&&random()<double?2:1;
     for(const [index,unsafe] of options.slice(0,count).entries()){
      let type=['net','log','bundle'][(n+part+index)%3];
      if(passage)type='wall';
      else if(index===0&&(n%4===3||part===4&&n%3===1))type='buffalo';
-     a.push({at:at+4,lane:unsafe,type,opening:lane})
+     // Stagger the second obstacle in each gate without closing the fish lane.
+     const stagger=index&&!passage&&part>0&&type!=='buffalo'?3.3:0;
+     a.push({at:at+4+stagger,lane:unsafe,type,opening:lane,gate:sprint&&passage&&index===0})
     }
    }
    for(let k=0;k<3;k++){
     const gold=n%4===1&&k===2;
     a.push({at:at+4.85*k,lane,type:gold?'gold':'fish'})
    }
-   // A high lantern is optional. Never put one inside the strike or its cue.
+   // A lantern on a marked buoy is optional. Never put one inside the strike or its cue.
    if((part<3&&n%7===5||part>=3&&n===0)&&at+20<end){
     a.push({at:at+15,lane,type:'lamp'})
    }
   })
  }
+ const lastStrike=a.filter(e=>e.type==='ambush').pop();
+ if(lastStrike)lastStrike.final=true;
  return a.sort((a,b)=>a.at-b.at)
 }
 function reset(){
- zone=0;scene=night=0;netTime=shields=shieldPulse=0;attack=null;landing=0;dodgeCount=0;age=cueUntil=hintUntil=0;mode=0;kind='trip';hero=0;focusLane=player=vx=tilt=0;
+ track.length=0;countdown=0;cleanDodges=gateRun=0;
+ zone=0;scene=chaseMix=0;netTime=shields=shieldPulse=0;attack=null;landing=0;dodgeCount=0;age=cueUntil=hintUntil=0;mode=0;kind='trip';hero=0;focusLane=player=vx=tilt=0;
  course=[];fx=[];lap=1;catchCount=meters=totalBefore=0;
  boost=chain=pressure=lift=glide=cast=loss=ghost=0;jumpT=-1;queuedJump=false;
  view('menu')
 }
-function begin(part){
- profit=0;armBoat();zone=launchZone=part;mode=+(part>=3);meters=reaches[part].at;
- scene=part;night=+mode;attack=null;dodgeCount=bankedDodges;firstUnresolved=0;
+function begin(part,morning=false){
+ track.length=0;countdown=0;cleanDodges=gateRun=0;
+ profit=0;armBoat();zone=launchZone=part;meters=morning?firstLight:reaches[part].at;mode=+(part>=3&&meters<firstLight);
+ scene=part;chaseMix=+mode;attack=null;dodgeCount=bankedDodges;firstUnresolved=0;
  age=stageAge=loss=cast=glide=escapeTime=pressure=landing=0;
  jumpT=-1;queuedJump=false;
  health=3;gap=freeGap;ghost=0;focusLane=player=tilt=vx=0;
@@ -156,13 +170,37 @@ function begin(part){
  cueUntil=hintUntil=0;pace=cruise();course=route();
  milestones();view('run');readings(true);prev=performance.now();soundSetup();
  melody(mode?'chase':'start');
- announce(lap>1&&meters===(kind==='trip'?0:duskEnd)?'الجولة '+numbers(lap):place(),reaches[part].line,2.15);
- hint(mode?'ابتعد عن الماي الأحمر':'اسحب يمين ويسار حتى تصيد',2.8)
+ announce(lap>1&&meters===(kind==='trip'?0:duskEnd)?'الجولة '+numbers(lap):place(),morning?'راوغ بين فتحات القصب':reaches[part].line,2.15);
+ hint(mode?'ابتعد عن الماي الأحمر':morning?'اتبع السمچ للمضيف':'اسحب يمين ويسار حتى تصيد',2.8)
 }
 function start(trip=true){
  if(!ready)return;
  kind=trip?'trip':'challenge';lap=1;totalBefore=catchCount=checkpoint=bankedDodges=0;begin(trip?0:3)
 }
+function depart(trip=true){
+ if(!ready)return;
+ start(trip);countdown=3;
+ setText('seconds','٣');setVisible('departure',true);
+ $('departure').style.setProperty('--count','1');
+ $('cue').classList.remove('on');setVisible('hint',false)
+}
+function go(){
+ countdown=0;setVisible('departure',false);
+ if(state==='run'){
+  $('cue').classList.toggle('on',age<cueUntil);setVisible('hint',age<hintUntil)
+ }
+}
+$('departure').onclick=go;
+function qualityLabel(){
+ setText('detail',simpleMode?'الرسوم · خفيفة':marshView?.available?'الرسوم · ثلاثية الأبعاد':'الرسوم · محسّنة');
+ $('detail').setAttribute('aria-pressed',String(!simpleMode))
+}
+$('detail').onclick=()=>{
+ simpleMode=!simpleMode;
+ if(!simpleMode)prepareWater();
+ qualityLabel();
+ save.set('simple',+simpleMode);mustPaint=true
+};
 function advance(){
  totalBefore+=kind==='trip'?finishLine:finishLine-duskEnd;
  lap++;checkpoint=catchCount;bankedDodges=0;begin(kind==='challenge'?3:0)
@@ -184,29 +222,30 @@ function pause(){
 }
 function resume(){
  if(state!=='paused')return;
- soundSetup();prev=performance.now();view('run')
+ soundSetup();prev=performance.now();view('run');
+ if(countdown>0){$('cue').classList.remove('on');setVisible('hint',false)}
 }
 function retry(){
- catchCount=checkpoint;begin(zone)
+ catchCount=checkpoint;begin(zone,meters>=firstLight)
 }
 function end(win){
  const key=kind==='trip'?'routeBest':'escapeBest';
  const best=save.get(key),points=distance()+catchCount*10;
  if(points>best)save.set(key,points);
- const record=(mode?'مراوغات '+numbers(dodgeCount)+'  ·  ':'')+'النقاط '+numbers(points)+'  ·  أعلى نتيجة '+numbers(max(best,points));
+ const record=(dodgeCount||mode?'مراوغات '+numbers(dodgeCount)+'  ·  ':'')+'النقاط '+numbers(points)+'  ·  أعلى نتيجة '+numbers(max(best,points));
  let title=win?'نجيت من الجن!':mode?'لحقوك الجن!':'تكسّر المشحوف!';
- const desc=win?'وصلت للمضيف. تگدر تكمّل بجولة أسرع وتجمع نقاط أكثر.':mode?'راوغ المخالب بسحبة للجهة الثانية. القفز يفيدك فوق الجذوع والشباچ.':'انقز فوق الشباچ والجذوع. لفّ على الجاموس وسدّات القصب.';
+ const desc=win?'وصلت للمضيف ويا شروق الشمس. تگدر تكمّل بجولة أسرع وتجمع نقاط أكثر.':mode?'راوغ المخالب بسحبة للجهة الثانية. القفز يفيدك فوق الجذوع والشباچ.':'انقز فوق الشباچ والجذوع. لفّ على الجاموس وسدّات القصب.';
  card('end','الجولة '+numbers(lap),title,'<p><b>'+stats()+'</b></p><p>'+desc+'</p>',record,
   win?'جولة أسرع':zone?'كمّل من '+place():'جرّب مرّة ثانية',win?advance:retry,
   win||zone?'رحلة جديدة':'',win||zone?()=>start(true):null)
 }
 function steer(lane){
- if(state!=='run')return;
+ if(state!=='run'||countdown>0)return;
  const next=clamp(round(lane),-1,1);
  if(focusLane!==next){focusLane=next;splash(.075)}
 }
 function jump(){
- if(state!=='run')return;
+ if(state!=='run'||countdown>0)return;
  if(jumpT<0){
   jumpT=0;queuedJump=false;landing=0;melody('breach');spray('launch',player,.25)
  }else if(hangTime-jumpT<.166)queuedJump=true
@@ -214,6 +253,7 @@ function jump(){
 function spray(type,lane,life=.43){fx.push({type,lane,life,age:0})}
 function hurt(damage,lane){
  if(loss>0||shieldPulse>0)return;
+ cleanDodges=gateRun=0;
  if(shields>0){
   shields--;shieldPulse=.65;spray('dodge',player,.48);note(645,.39,.11,0,224,'triangle');
   if(!attack)hint('الدرع صدّ الضربة',1.15);
@@ -223,11 +263,24 @@ function hurt(damage,lane){
  if(mode)gap=max(0,gap-damage);else health=max(0,health-1);
  if(navigator.vibrate&&!easeLess)navigator.vibrate(32)
 }
+function sunriseRun(){
+ // A single boundary controls logic, rendering, sound, HUD and retries.
+ mode=0;attack=null;pressure=ghost=chaseMix=0;cleanDodges=gateRun=0;
+ gap=freeGap;health=3;loss=0;stageAge=0;
+ checkpoint=catchCount;bankedDodges=dodgeCount;
+ document.body.classList.remove('haunted');
+ stopScore();if(bass)bass.gain.setTargetAtTime(.0001,audioCtx.currentTime,.035);
+ cueUntil=hintUntil=0;
+ announce('طلع الصبح!','غاص الجن بالماي، كمّل للمضيف',1.72);
+ hint('اعبر ٣ فتحات ورا بعض للاندفاع',2.32);
+ spray('dodge',player,.69);melody('start')
+}
 function beginAmbush(e){
+ if(!mode||e.at>=firstLight){e.done=true;return}
  attack=e;e.warned=true;
  warnFrom(e.side);
  const turn=e.safe<0?'روح لليسار!':'روح لليمين!';
- announce(turn,H<=525?turn:'ابتعد عن الماي الأحمر',min(1.5,33/pace));
+ announce(turn,H<=525?turn:e.final?'آخر هجمة قبل الصبح!':'ابتعد عن الماي الأحمر',min(1.5,33/pace));
  hintUntil=0
 }
 function checkAmbush(e){
@@ -236,7 +289,12 @@ function checkAmbush(e){
  e.done=true;e.escaped=escaped;cueUntil=age;
  splash(.39);
  if(escaped){
-  dodgeCount++;gap=min(freeGap,gap+1.8);spray('dodge',e.safe,.48);
+  dodgeCount++;
+  if(++cleanDodges===3){
+   cleanDodges=0;earn(5);hint('٣ مراوغات متتالية! ربحت ٥ عملات',1.15);
+   spray('gold',e.safe,.59);fx[fx.length-1].value=5
+  }
+  gap=min(freeGap,gap+1.45);spray('dodge',e.safe,.48);
   note(660,.21,.045,0,880);note(988,.31,.047,.08)
  }else{
   hurt(12+round(3*danger()),player);note(189,.44,.22,0,35,'triangle')
@@ -244,7 +302,7 @@ function checkAmbush(e){
 }
 function resolve(e){
  if(e.done)return;
- if(e.type==='ambush'){checkAmbush(e);return}
+ if(e.type==='ambush'){if(mode&&meters<firstLight)checkAmbush(e);else e.done=true;return}
  const gold=e.type==='gold',aligned=abs(e.lane-player);
  if(e.type==='lamp'){
   if(lift>.19&&aligned<.59){
@@ -264,7 +322,7 @@ function resolve(e){
     if(netCharge===netFull&&!attack)hint('الشبچة جاهزة! اسحب لجوه',1.72)
    }
    if(gold){spray('gold',e.lane,.68);fx[fx.length-1].value=value;note(1318,.32,.058,.09,1760)}
-   if(mode)gap=min(freeGap,gap+.85);
+   if(mode)gap=min(freeGap,gap+.68);
    if(boost<=0)chain++;
    if(!gold)spray('fish',e.lane,.36);
    melody('catch');
@@ -278,6 +336,16 @@ function resolve(e){
   }
  }else{
   e.done=true;
+  if(e.gate){
+   if(abs(player-e.opening)<.48){
+    gateRun++;
+    spray('pass',e.opening,.39);fx[fx.length-1].value=gateRun;note(490+145*gateRun,.19,.07,0,900+130*gateRun);
+    if(gateRun===3){
+     gateRun=0;boost=max(boost,rushLife);chain=0;spray('burst',player,.55);
+     hint('٣ فتحات نظيفة! اندفاع',1.23);melody('rush')
+    }
+   }else gateRun=0
+  }
   const solid=e.type==='wall'||e.type==='buffalo';
   if(aligned>=(solid?.48:.415)||!solid&&jumpT>=0)return;
   e.taken=true;
@@ -301,16 +369,17 @@ function travel(dt){
  pace=lerp(pace,paceTarget,1-Math.exp(-dt*6));
  const old=meters;meters=min(finishLine,meters+dt*pace);
  if(reaches[zone+1]&&meters>=reaches[zone+1].at)enterReach();
+ if(old<firstLight&&meters>=firstLight)sunriseRun();
  if(!mode&&old<80&&meters>=80&&lap===1)hint('لفّ على الجاموس، لا تنقز',1.74);
  if(!mode&&old<115&&meters>=115&&lap===1)hint('اتبع السمچ وعدّي من الفتحة',1.71);
  if(!mode&&old<48&&meters>=48&&lap===1)hint('اسحب لفوگ حتى تنقز فوق الحاجز',2.12);
  if(old<finishLine-100&&meters>=finishLine-100&&!attack)hint('باقي ١٠٠ متر للمضيف!',1.4);
  if(!mode&&old<duskEnd-85&&meters>=duskEnd-85)announce('دير بالك…','قربنا على تل حفيظ',1.82);
  if(mode){
-  gap=max(0,gap-dt*(.57+.84*danger()+min(.3,(lap-1)*.056)));
+  gap=max(0,gap-dt*(.68+1.21*danger()+min(.3,(lap-1)*.056)));
   pressure=lerp(pressure,1-gap/freeGap,1-Math.exp(-dt*5.7))
  }
- if(attack&&meters>attack.at+14)attack=null;
+ if(attack&&meters>attack.at+14&&!attack.final)attack=null;
  for(let i=firstUnresolved;i<course.length;i++){
   const e=course[i];
   if(e.at>meters+strikeLead)break;
@@ -325,13 +394,13 @@ function travel(dt){
  if((mode&&gap<=.0001)||(!mode&&health<1)){
   escapeTime=0;hintUntil=cueUntil=0;view('lost');melody('lost')
  }else if(meters>=finishLine){
-  escapeTime=0;hintUntil=0;view('home');announce('وصلنا للمضيف!','عبرت تل حفيظ بسلام',1.85);melody('win')
+  escapeTime=0;hintUntil=0;view('home');announce('وصلنا للمضيف!','عبرت تل حفيظ بسلام',1.33);melody('win')
  }
 }
 
 
 cv.addEventListener('pointerdown',e=>{
- if(state!=='run'||down||e.button>0)return;
+ if(state!=='run'||countdown>0||down||e.button>0)return;
  down={id:e.pointerId,x:e.clientX,y:e.clientY,dir:0,moved:false,jumped:false};
  cv.setPointerCapture?.(e.pointerId)
 });
@@ -362,6 +431,9 @@ function release(e){if(down?.id===e.pointerId)down=null}
 cv.addEventListener('pointercancel',release);cv.addEventListener('lostpointercapture',release);
 document.addEventListener('keydown',e=>{
  if(e.altKey||e.ctrlKey||e.metaKey)return;
+ if(countdown>0&&state==='run'&&['Space','Enter','ArrowUp','ArrowLeft','ArrowRight','KeyA','KeyD','KeyW'].includes(e.code)){
+  e.preventDefault();if(!e.repeat)go();return
+ }
  if(e.code==='Escape'||e.code==='KeyP'){
   if(e.repeat)return;
   if(state==='shop'){exitShop();return}
@@ -375,35 +447,45 @@ document.addEventListener('keydown',e=>{
    else steer(focusLane+(['ArrowRight','KeyD'].includes(e.code)?1:-1))
   }
  }else if(!e.repeat&&document.activeElement?.tagName!=='BUTTON'&&['Enter','Space'].includes(e.code)){
-  e.preventDefault();if(state==='menu')start();else if(['paused','end','help'].includes(state))buttonFn?.()
+  e.preventDefault();if(state==='menu')depart();else if(['paused','end','help'].includes(state))buttonFn?.()
  }
 });
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){pause();if(audioCtx)audioCtx.suspend().catch(()=>{})}
  else{prev=performance.now();soundSetup()}
 });
-$('play').onclick=()=>start();$('challenge').onclick=()=>start(false);$('help').onclick=instructions;
+$('play').onclick=()=>depart();$('challenge').onclick=()=>depart(false);$('help').onclick=instructions;
 $('hold').onclick=pause;$('back').onclick=reset;$('okay').onclick=()=>buttonFn?.();
 
 function tick(dt){
  if(['paused','end','help','shop'].includes(state))return;
+ if(countdown>0&&state==='run'){
+  clock+=dt;row+=dt*.91;cinema=lerp(cinema,1,1-Math.exp(-dt*1.55));
+  countdown=max(0,countdown-dt);if(countdown<1e-7)countdown=0;
+  if(countdown===0)go();
+  else{
+   setText('seconds',numbers(Math.ceil(countdown)));
+   $('departure').style.setProperty('--count',String(countdown%1))
+  }
+  return
+ }
  age+=dt;clock+=dt;
  const running=state==='run',home=state==='home',lost=state==='lost',menu=state==='menu';
  if(running)travel(dt);
  // Keep the scene at its fractional position during pauses and losses.
- // A 90 metre crossfade straddles each milestone, including in the continuous chase.
+ // A 160 metre crossfade straddles each milestone, including in the continuous chase.
  if(running){
   let target=zone;
-  if(zone<4)target+=smooth(-52,38,meters-reaches[zone+1].at);
-  if(zone>launchZone&&meters<reaches[zone].at+38)
-   target=zone-1+smooth(-52,38,meters-reaches[zone].at);
+  if(zone<4)target+=smooth(-87,73,meters-reaches[zone+1].at);
+  if(zone>launchZone&&meters<reaches[zone].at+73)
+   target=zone-1+smooth(-87,73,meters-reaches[zone].at);
   scene=target
  }
- let targetNight=smooth(2,3,scene);
+ let targetChase=smooth(2,3,scene)*(1-smooth(firstLight-45,firstLight,meters));
  if(home||lost){
   escapeTime+=dt;
   if(home){
-   targetNight=1-smooth(.04,2.72,escapeTime);hero=smooth(.1,2.74,escapeTime);
+   targetChase=0;hero=smooth(.1,2.74,escapeTime);
    focusLane=0;
    if(escapeTime>2.84){end(true);return}
   }else{
@@ -412,10 +494,10 @@ function tick(dt){
   }
   lift=max(0,lift-dt*4);pace=max(0,pace-dt*(lost?29:8));boost=0
  }
- if(menu){hero=0;focusLane=0;targetNight=0}
+ if(menu){hero=0;focusLane=0;targetChase=0}
  const drift=(a,b,s)=>a+(b-a)*(1-Math.exp(-s*dt));
- night=drift(night,targetNight,menu?4:6);
- if(abs(night-targetNight)<.0005)night=targetNight;
+ chaseMix=drift(chaseMix,targetChase,menu?4:6);
+ if(abs(chaseMix-targetChase)<.0005)chaseMix=targetChase;
  cinema=drift(cinema,menu?0:1,4);
  glide=drift(glide,boost>0?1:0,9);
  // Exact critically damped steering preserves momentum when the player reverses.
@@ -432,7 +514,7 @@ function tick(dt){
  if(running||home)music()
 }
 function animate(dt){
- const steps=Math.ceil(dt*90);
+ const steps=countdown>0&&dt<=countdown?1:Math.ceil(dt*90);
  for(let i=0;i<steps;i++)tick(dt/steps);
  if(state==='run'||state==='home'||state==='lost'){
   if(age>=cueUntil)$('cue').classList.remove('on');
@@ -442,13 +524,19 @@ function animate(dt){
 }
 addEventListener('resize',()=>mustPaint=true);
 function draw(time){
- const dt=prev?clamp((time-prev)/1000,0,.13):0;
+ if(state==='shop'&&!easeLess&&time-marketFrame>49){shopCanvas(time*.001);marketFrame=time}
+ const elapsed=prev?max(0,(time-prev)/1000):0;
+ const dt=countdown>0?min(countdown,elapsed):min(.13,elapsed);
  const idle=state==='end'||state==='paused'||state==='help'||state==='shop';
  if(state==='menu'&&!mustPaint&&dt<.028){requestAnimationFrame(draw);return}
  prev=time;
  if(!idle||lastView!==state||mustPaint){
-  if(state==='run'&&dt>.025&&dt<.13)slow++;else slow=max(0,slow-1);
-  if(slow>16&&cv.width*cv.height>565000){pixelBudget=max(535000,round(cv.width*cv.height*.76));fit();slow=0}
+  if(state==='run'&&dt>.036)slow++;else slow=max(0,slow-1);
+  if(slow>16){
+   marshView?.reduce();
+   if(cv.width*cv.height>565000){pixelBudget=max(535000,round(cv.width*cv.height*.76));fit()}
+   slow=0
+  }
   animate(dt);paint();mustPaint=false;lastView=state
  }
  requestAnimationFrame(draw)
@@ -458,6 +546,11 @@ if(!document.hidden)soundSetup();
 window.addEventListener('pageshow',event=>{
  if(event.persisted&&!document.hidden)soundSetup()
 });
-Promise.all(['dusk','night','mashoof','farmer','fish','reeds','sedge','marsh-wraith','sunrise','storm','grove','buffalo','fence','log'].map(readImage)).then(()=>{
- prep();ready=true;setText('startTxt','ابدأ الرحلة');$('play').disabled=false;$('challenge').disabled=false;$('marketBtn').disabled=false;requestAnimationFrame(draw)
+// BOOT
+const portrait=new Image();
+portrait.src='farmer.webp';
+Promise.all([document.fonts.ready,portrait.decode().then(()=>{
+ art.originalRower=sheet(384,420,g=>g.drawImage(portrait,0,0,384,420))
+}).catch(()=>{})]).then(()=>{
+ prep();prepareWater();ready=true;view('menu');setText('startTxt','ابدأ الرحلة');$('play').disabled=false;$('challenge').disabled=false;$('marketBtn').disabled=false;requestAnimationFrame(draw)
 }).catch(err=>{console.error(err);setText('startTxt','أعد التحميل');$('play').disabled=false;$('play').onclick=()=>location.reload()})

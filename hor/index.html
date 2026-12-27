@@ -11,9 +11,8 @@
 <link rel="preload" as="fetch" href="mashhoof.mp3" type="audio/mpeg" crossorigin>
 <link rel="icon" href="data:,">
 <link rel="preload" href="rakkas.woff" as="font" type="font/woff" crossorigin>
-<link rel="preload" href="sunrise.webp" as="image">
 <link rel="preload" href="title.webp" as="image">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=16">
 </head>
 <body>
 <svg class="defs" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -38,6 +37,7 @@
 <symbol id="decor" viewBox="0 0 110 20"><path fill="currentColor" d="M0 10L68 8.5 75 10 68 11.5ZM80 10L87 3 94 10 87 17ZM100 10L104 6 108 10 104 14Z"/></symbol>
 </defs></svg>
 <main id="stage">
+<canvas id="channel" hidden aria-hidden="true"></canvas>
 <canvas id="water" aria-label="المشحوف في هور ميسان"></canvas>
 <div id="shade"></div>
 <div id="menu">
@@ -60,7 +60,7 @@
 <div id="hud" hidden>
  <div id="bar"><div class="hearts" id="health"><svg><use href="#heart"/></svg><svg><use href="#heart"/></svg><svg><use href="#heart"/></svg></div>
  <div id="gap" hidden><svg><use href="#spirit"/></svg><b id="behind"></b></div>
- <strong id="place"></strong><div id="tally"><img src="fish.webp" alt="صيد" id="icon"><b dir="ltr" id="count"></b></div></div>
+ <strong id="place"></strong><div id="tally"><svg id="icon" aria-label="صيد" viewBox="0 0 45 25"><path d="M1 2L14 9Q30 -7 44 12Q28 31 14 16L1 24L4 13Z" fill="#ffbd42" stroke="#fff4b3"/><circle cx="35" cy="10" r="2" fill="#352218"/></svg><b dir="ltr" id="count"></b></div></div>
  <div id="meter"><div id="fill"></div><div id="marks"></div><i id="current"></i></div>
  <div class="readings"><b id="distance"></b>
  <div id="power"><div id="streak" aria-label="صيد متتالي"><i></i><i></i><i></i><i></i><i></i><i></i></div><b hidden id="fast">اندفاع!</b></div></div>
@@ -68,12 +68,14 @@
 <div id="loot" hidden><span><svg><use href="#coin"/></svg><b id="purse"></b></span><span id="guardBadge" hidden><svg><use href="#guard"/></svg><b id="plates"></b></span></div>
 <button id="castNet" hidden aria-label="ارمِ الشبچة"><svg><use href="#net"/></svg><span id="netLabel"></span></button>
 <div id="cue" aria-live="polite"><div id="cueName"></div><div id="cueLine"></div></div>
+<button id="departure" hidden aria-label="تخطّي العد التنازلي"><b id="seconds"></b><span>المس للتخطّي</span></button>
 <div id="hint" hidden></div>
 <div id="modal" hidden>
  <section role="dialog" aria-modal="true" aria-labelledby="heading">
  <div class="over"><svg><use href="#decor"/></svg><span id="kicker"></span><svg><use href="#decor"/></svg></div>
  <h2 id="heading"></h2><div id="message"></div>
  <div id="record"></div>
+ <button id="detail" hidden></button>
  <button id="okay" class="main"></button><button id="extra" class="second" hidden></button><button id="trade" class="second" hidden><svg><use href="#market"/></svg>سوق المشاحيف</button><button id="back" class="plain">الرجوع للبداية</button>
  <div class="signature" dir="rtl"><span>تطوير <strong>ابوالحسن عبدالهادي <bdi dir="ltr">42i</bdi></strong></span><bdi dir="ltr" class="copyright">© 2026</bdi></div>
  </section>
@@ -98,9 +100,18 @@
  </section>
 </div>
 </main>
-<script src="river.js"></script>
-<script src="marsh.js"></script>
-<script src="paint.js"></script>
-<script src="gear.js"></script>
-<script src="play.js"></script>
+<script src="river.js?v=16"></script>
+<script src="landforms.js"></script>
+<script src="craft.js"></script>
+<script src="scenery.js"></script>
+<script src="marsh.js?v=16"></script>
+<script src="paint.js?v=16"></script>
+<script src="gear.js?v=16"></script>
+<script src="hafith.js"></script>
+<script src="figures.js"></script>
+<script src="model.js"></script>
+<script src="shaders.js"></script>
+<script src="tides.js"></script>
+<script src="engine.js"></script>
+<script src="play.js?v=16"></script>
 </body></html>

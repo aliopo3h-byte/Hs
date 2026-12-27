@@ -67,6 +67,7 @@ function statusGear(){
  b.style.background='conic-gradient('+(netTime>0?'#ffd271':'#74ead7')+' '+100*(netTime>0?netTime/netLife:netCharge/netFull)+'%,#154147c9 0)'
 }
 $('castNet').onclick=()=>{
+ if(countdown>0)return;
  if(netCharge>=netFull)useNet();
  else if(state==='run'&&!attack&&!netTime)hint('صيد '+numbers(netFull-netCharge)+' بعد حتى تشحن الشبچة',1.28)
 };
@@ -114,14 +115,14 @@ function buildFleet(){
   b.restore();return panel
  })
 }
-function shopCanvas(){
+function shopCanvas(time=0){
  const sc=$('showBoat'),b=sc.getContext('2d');
  b.clearRect(0,0,960,292);b.save();
  for(let i=0;i<72;i++){
-  const x=rand(317+i)*940,y=rand(i+281)*287;
+  const x=(rand(317+i)*1000-time*32%1000+1000)%1000-40,y=rand(i+281)*287;
   b.fillStyle=i%3?'#9affec28':'#ffdf842b';b.fillRect(x,y,rand(i)*60,2)
  }
- b.translate(480,146);b.rotate(Math.PI*.5);
+ b.translate(480+sin(time)*9,146+sin(time*1.8)*4);b.rotate(Math.PI*.5+sin(time*.97)*.022);
  b.shadowColor='#00131df0';b.shadowBlur=29;b.shadowOffsetY=18;
  b.drawImage(art.hulls[chosen],-125,-385,250,770);b.restore()
 }
@@ -171,4 +172,4 @@ function exitShop(){
 }
 $('marketBtn').onclick=$('trade').onclick=openShop;
 $('closeShop').onclick=exitShop;
-$('sailNow').onclick=()=>{exitShop();if(returnState==='end')buttonFn();else start()};
+$('sailNow').onclick=()=>{exitShop();if(returnState==='end')buttonFn();else depart()};

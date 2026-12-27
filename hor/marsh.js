@@ -1,64 +1,6 @@
 'use strict';
-// Shared scenery between the five reaches. All motion uses the game clock.
-function skyLight(){
- const grove=clamp(1-abs(scene-1))*(1-hero),dusk=clamp(1-abs(scene-2))*(1-hero);
- const beamX=lerp(sunX,W*1.15,grove), beamY=lerp(sunY+dusk*sy*89,-horiz*.14,grove);
- const tone=night>.5?'#86fff0':dusk>.5?'#ff9f3b':'#ffda82';
- c.save();
- c.globalAlpha=(.23*daybreak+.36*grove+.18*dusk+.14*mound);
- shine(beamX,beamY,horiz*1.36,tone,.91);
- const t=easeLess?0:clock;
- for(let j=0;j<13;j++){
-  const a=(rand(j+122)*2-1)*1.4+.054*sin(j+t*.31)-.79*grove;
-  const end=beamX+horiz*a,L=1.32*horiz;
-  const width=horiz*(.04+.24*rand(j+401));
-  const g=c.createLinearGradient(0,beamY,0,L);
-  g.addColorStop(0,'#fff6d4');g.addColorStop(.42,'#fff2c282');g.addColorStop(1,'#ffda7000');
-  c.globalAlpha=(.06+.085*rand(j+117))*(1+.65*grove)*(1-night)*(.6-.37*dusk);
-  c.fillStyle=g;c.beginPath();c.moveTo(beamX-1,beamY);
-  c.lineTo(end-width,L);c.lineTo(end+width,L);c.closePath();c.fill()
- }
- const mist=c.createLinearGradient(0,horiz*.76,0,horiz*1.28);
- mist.addColorStop(0,'#fff5cd00');mist.addColorStop(.42,night>.5?'#87e2e3':'#ffedbd');mist.addColorStop(1,'#fff1bf00');
- c.globalAlpha=.05+.07*grove+.074*night;
- c.fillStyle=mist;c.fillRect(0,.76*horiz,W,horiz*.52);
- if(mound>.002){
-  const x=sx+1397*ax,y=by+463*sy;
-  // Cold air rises from the arch in drifting, broken streams.
-  for(let i=0;i<4;i++){
-   const s=sy*(11+i*3),amp=s*(.8+.18*i);
-   const g=c.createLinearGradient(0,y,0,y-11*s);
-   g.addColorStop(0,'#6affda');g.addColorStop(1,'#80fef000');
-   c.globalAlpha=mound*(.12+.04*sin(i+t));c.fillStyle=g;
-   c.beginPath();c.moveTo(x-s*.46,y);
-   c.bezierCurveTo(x+amp*sin(t+i),y-s*3,x-amp*2,y-s*6,x+sin(t*.5+i)*s*5,y-s*11);
-   c.bezierCurveTo(x-amp*.7,y-s*6,x+amp*cos(t*.52+i),y-s*3,x+s*.46,y);c.fill()
-  }
-  for(let k=0;k<3;k++){
-   const p=(t*.27+k/3)%1;
-   c.globalAlpha=.53*(1-p)*mound;ring(x,horiz+sy*(6+53*p),sy*(21+145*p),sy*(3+9*p),'#58ffe5',1.15*scale)
-  }
- }
- if(storm>.02&&!easeLess){
-  const progress=(clock+3.1)%6.7;
-  const strike=storm*(Math.exp(-((progress-2)**2)*67)+.33*Math.exp(-((progress-2.28)**2)*123));
-  if(strike>.015){
-   const pos=W*(.15+rand(Math.floor((t+3.1)/6.7)+613)*.7);
-   c.globalAlpha=strike*.52;shine(pos,.26*horiz,.59*horiz,'#b2c4ff');
-   c.beginPath();
-   for(let i=0;i<22;i++){
-    const x=pos+(rand(i+30)-.5)*.053*horiz-.005*horiz*i;
-    c.lineTo(x,i*.038*horiz);
-    if(i===6||i===15){c.lineTo(x+horiz*.054,i*.038*horiz+.027*horiz);c.lineTo(x+horiz*.103,i*.038*horiz+.1*horiz);c.moveTo(x,i*.038*horiz)}
-   }
-   c.lineWidth=scale*5;c.strokeStyle='#7681feaa';c.stroke();
-   c.lineWidth=max(.8,scale*1.55);c.strokeStyle='#fefcff';c.stroke()
-  }
- }
- c.restore()
-}
 function birds(){
- if(easeLess||night>.999)return;
+ if(easeLess)return;
  c.save();
  const t=clock;
  for(let i=0;i<8;i++){
@@ -67,7 +9,7 @@ function birds(){
   const y=horiz*(.58+k*idx*.044+.022*rand(i+19)+sin(t*.55-i)*.021);
   const r=scale*(4.6+4*rand(i+90));
   const beat=sin(t*5.15+i+sin(t*.64));
-  c.globalAlpha=.66*(1-night);c.fillStyle='#332420';
+  c.globalAlpha=.66*(1-.9*light.night);c.fillStyle='#332420';
   c.save();c.translate(x,y);c.scale(r,r);
   c.beginPath();c.moveTo(-1,-.54*beat);c.quadraticCurveTo(-.41,-.48,0,.06);
   c.quadraticCurveTo(.59,-.46,1,-.54*beat);c.quadraticCurveTo(.53,-.12,0,.29);
@@ -79,7 +21,7 @@ function birds(){
   const x=W*(u-.28),y=horiz*(.745+.061*i-.094*sin(PI*u)+.009*cos(t*4+i));
   const r=scale*(i?1.16:1.52)*(.95+.35*sin(u*PI));
   const flap=sin(t*4.12+i*1.66);
-  c.save();c.globalAlpha=.93*(1-night);c.translate(x,y);c.scale(r,r);
+  c.save();c.globalAlpha=.93*(1-.99*light.night)*(1-storm);c.translate(x,y);c.scale(r,r);
   streak(-6,.28,-17,2.3,'#69432a',.94);oval(0,0,7.8,2.6,'#f8e5c0');
   c.lineCap='round';c.strokeStyle='#fff7da';c.lineWidth=2.2;
   c.beginPath();c.moveTo(5,0);c.bezierCurveTo(15,0,4,-5.2,13,-5.2);c.stroke();
@@ -95,54 +37,6 @@ function birds(){
  }
  c.restore()
 }
-// Spectral gleam follows the sun and shrinks towards the vanishing point.
-// Local currents vary in phase, keeping the foreground independent of the sky.
-function movingWater(){
- const t=easeLess?0:clock,d=H-horiz;
- const light=night>.5?storm>.35?'#bbbaff':'#9efded':scene>1.5&&!hero?'#ffae58':'#ffdc78';
- const light2=night>.5?'#dafffc':'#fffcce';
- const weight=1-clamp(1-abs(scene-1))*.75;
- c.save();
- const g=c.createLinearGradient(0,horiz,0,H);
- g.addColorStop(0,'#004b5900');g.addColorStop(.5,night>.5?'#00263444':'#02536749');g.addColorStop(1,'#021f2d89');
- c.fillStyle=g;c.fillRect(0,horiz,W,d);
- c.globalAlpha=.23*weight;shine(sunX,horiz+.33*d,.38*d,light,1.44);
- const count=pixelBudget<870000?61:104;
- for(let i=0;i<count;i++){
-  const u=(rand(i+1008)+forward*.062)%1,p=u*u,y=horiz+p*d;
-  const a=rand(i+831),b=rand(i+500);
-  const amp=(.3+p)*scale;
-  const x=W*a+(8+12*p)*sin(i+.96*t)*scale;
-  const theta=t*(1.46+b)+i*.93;
-  const w=(8+26*b)*amp;
-  c.globalAlpha=sin(u*PI)*(.17+.09*sin(theta));
-  c.beginPath();c.moveTo(x-w,y);
-  c.quadraticCurveTo(x,y-4*amp,x+w,y+.6*amp*sin(theta));c.quadraticCurveTo(x,y-amp,x-w,y);
-  c.fillStyle=i%3?'#061c2b':'#bbeddb';c.fill();
-  c.globalAlpha*=.84;
-  streak(x-w*.47,y-amp*2.2,x+w*.45,y-amp*2.22,'#b7f5ea',max(.54,scale*.88));
- }
- for(let i=0;i<(count+17);i++){
-  const u=(rand(571+i)+forward*.041)%1,v=u*u;
-  const center=sunX+(6+12*v)*scale*sin(i+t*.87);
-  const span=sw*(.023+v*.157);
-  const offset=(rand(951+i)-.5)*2;
-  const x=center+span*offset,y=horiz+v*d,r=scale*(.39+1.75*v)*(2.9+rand(i+77)*14);
-  if(x< -r||x>W+r)continue;
-  let a=(.5+.5*sin(t*(1.85+rand(i)*2.1)+i*1.782))**2;
-  c.globalAlpha=weight*a*sin(PI*u)*(1-.7*abs(offset))*.91;
-  oval(x,y,r,max(.54,r*.079),i%3?light:light2);
-  if(i%6===0&&a>.63){
-   shine(x,y,r*1.42,light,.48);
-   const len=scale*(1+v)*4;
-   streak(x,y-len,x,y+len,light2,.82);
-   streak(x-len,y,x+len,y,light2,1)
-  }
- }
- c.restore()
-}
-
-// Side wash is built from expanding arcs left on the surface by the paddle.
 function paddleWater(bx,by,p,side){
  if(lift>.1)return;
  const t=clock;
@@ -158,7 +52,7 @@ function paddleWater(bx,by,p,side){
   ring(x,y,11+33*u,3.6+12*u,'#225760',2,.54+u*3,4.21+u*3)
  }
  if(p>0){
-  c.globalAlpha=.64;shine(bx,by,34,night>.5?'#5ff9e67a':'#edffe888',.4);
+  c.globalAlpha=.64;shine(bx,by,34,'#edffe888',.4);
   for(let i=0;i<11;i++){
    const u=(rand(i)+t*2.2)%1;
    const x=bx+side*(7+23*rand(72+i))*u,y=by+25*u-sin(u*PI)*(8+28*rand(13+i));
@@ -193,12 +87,12 @@ function boatWash(){
 }
 function bowLamp(){
  // Hanging brass lantern, held above the forward seat.
- const a=.6+.4*night;
+ const a=.4+.52*light.night;
  c.save();c.translate(0,-100);
  c.rotate(-.16*tilt+.08*sin(clock*3.5));
  c.globalAlpha=a;
  const f=.86+.078*sin(clock*9)+.09*sin(clock*16.87);
- c.globalAlpha*=f;shine(0,2,night*38+26,'#ffa82a9c',1.24);
+ c.globalAlpha*=f;shine(0,2,22,'#ffa82a9c',1.24);
  c.globalAlpha=.95;ring(0,-11,4.2,5.5,'#59401e',2);
  oval(0,0,7.6,10,'#553419');oval(0,0,6,8.4,'#ffba36');oval(0,0,3.3,6*f,'#ffffce');
  for(let k of [-1,1]){
@@ -206,7 +100,7 @@ function bowLamp(){
   streak(-8,k*8,8,k*8,'#502614',3.5);
   streak(-7,k*8-.85,7,k*8-.85,'#f3cf82',1.2)
  }
- c.globalAlpha=.39+.35*night;shine(0,-1,16,'#ffdc70');c.restore()
+ c.globalAlpha=.16;shine(0,-1,16,'#ffdc70');c.restore()
 }
 function foreground(){
  const t=easeLess?0:clock;
@@ -222,17 +116,81 @@ function foreground(){
   const pair=art.clumps[2];
   c.globalAlpha=.9;
   c.drawImage(pair[0],-w*(.29+.34*cinema),-h,w,h);
-  c.globalAlpha=.2+.8*night;
+  c.globalAlpha=.09+light.tint;
   c.drawImage(pair[1],-w*(.29+.34*cinema),-h,w,h);
   c.restore()
  }
- if(!easeLess)for(let i=0;i<25;i++){
-  const p=(rand(i+122)+t*(.035+.015*rand(i+48)))%1;
-  const x=W*(i%2?1:-.01)+(i%2?-1:1)*W*(.035+rand(32+i)*.25)+scale*13*sin(i+t*1.48);
-  const y=H*(.97-.63*p);
-  const s=.84+.4*rand(i+290),a=sin(p*PI)*(.48+.41*sin(t*2.6+i));
-  c.globalAlpha=a;shine(x,y,scale*8*s,night>.55?'#42fce5':'#ffd86e');
-  oval(x,y,scale*s,1.34*scale*s,'#fffde7')
+ c.restore()
+}
+
+// Short time history keeps the trailing ripples in the channel when steering.
+const track=[];
+function riverTrail(){
+ const time=clock;
+ if(!track.length||time-track[0].time>.26||time<track[0].time||track[0].kind!==kind){
+  track.length=0;
+ }
+ if(!track.length||time-track[0].time>=.021){
+  track.unshift({time,lane:player,kind,lift,tilt});
+  if(track.length>48)track.pop()
+ }
+ if((escapeTime>0&&state==='home')||easeLess||simpleMode)return;
+ const glow=.15,strength=.25+.46*glow+.26*glide;
+ const sz=boatSize;
+ c.save();
+ c.globalCompositeOperation='lighter';
+ for(let side of [-1,1]){
+  const samples=[];
+  for(let j=0;j<track.length;j++){
+   const a=track[j],u=(time-a.time)*1.34;
+   if(u>=1)break;
+   const y=heroY+sz*(.12+u*.98);
+   const x=W*.5+a.lane*pitch+sz*(side*(.139+u*.33+sin(18*u+clock*3+side)*.011)-a.tilt*.065);
+   const weight=(1-u)*(1-a.lift)*smooth(0,.08,u);
+   samples.push([x,y,weight]);
+  }
+  for(let j=1;j<samples.length;j++){
+   const [x,y,a]=samples[j],[px,py]=samples[j-1];
+   if(a<.001)continue;
+   c.globalAlpha=a*strength;
+   c.lineCap='round';
+   const color='#caece1';
+   streak(px,py,x,y,color,sz*.008);
+   c.globalAlpha*=.21;
+   streak(px,py,x,y,color,sz*.056);
+   const r=rand(j*49+side);
+   c.globalAlpha=a*(.44+.39*glow);
+   oval(x+(r-.38)*sz*.139,y,sz*(.003+.006*r),sz*.003,glow>.5?'#3cfdfa':'#d7ffff')
+  }
+ }
+ c.restore()
+}
+
+// Warm motes in the windy reed channel give way to low fireflies by the tell.
+function driftOverBanks(){
+ const {narrowing,night,evening,dawn}=light;
+ const haze=.12*evening+.18*night+.26*dawn;
+ const t=easeLess?0:clock;
+ if(haze>.01){
+  c.save();
+  for(let i=0;i<6;i++){
+   let x=W*(.11+i*.158+.092*sin(.23*t+3*i)),y=horiz*(1.082+.051*cos(i*5.6+.25*t));
+   c.globalAlpha=haze*.67;
+   shine(x,y,W*(.22+rand(i)*.23),night>.54?'#a6dce7aa':'#ffe1c396',.089*H/W)
+  }
+  c.restore()
+ }
+ if(easeLess||simpleMode||narrowing+night+evening<.02)return;
+ c.save();c.globalCompositeOperation='lighter';
+ for(let i=0;i<42;i++){
+  let x=rand(i+918)*.29+.02+.024*cos(t*.91+i);
+  let y=horiz+(heroY-horiz)*(.56*rand(821+i)-.045+.041*sin(t+i*6.04));
+  let u=.5+.5*cos(1.8*t+sin(3.91*i)*14);
+  let r=(.63+rand(i+719))*scale;
+  x=W*(i%2?1-x:x);
+  c.globalAlpha=u*(.49*narrowing+.23*evening+.75*night)*(1-storm);
+  if(night>.1)shine(x,y,r*5.6,'#8ee1519b');
+  oval(x,y,r,r*.85,'#fff497')
  }
  c.restore()
 }
