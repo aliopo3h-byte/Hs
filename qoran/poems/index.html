@@ -231,6 +231,10 @@ button.track{display:flex;justify-content:normal;padding:15px 13px}
 #miniMedia.details button{min-height:42px;padding:8px 17px;border-radius:25px;color:var(--paper);background:var(--accent);font-size:15px;font-weight:700}
 #miniState{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #miniSource{flex-shrink:0}
+#switchMini{flex:none;padding:5px 12px;border-radius:20px;background:var(--soft);font-size:13px}
+#miniMedia.details audio{min-width:0;max-width:100%}
+#miniMedia.details:has(audio){grid-template-columns:minmax(0,1fr)}
+@media(max-width:340px){.miniBottom:has(#switchMini:not([hidden])) #miniState{display:none}}
 #miniSource:hover,.copyBtn:hover{text-decoration:underline}
 .links .copyBtn{background:var(--paper);color:var(--accent);font-size:14px;font-weight:700;padding:8px 13px}
 #voice #provider{font-size:14px;font-weight:700;color:var(--accent);padding:0 3px;min-height:34px}
@@ -348,6 +352,7 @@ button.track .trackInfo{flex:1;min-width:0;overflow-wrap:anywhere}
   <input type="file" id="miniFile" accept="audio/*,video/*" aria-label="اختيار تسجيل من الجهاز" hidden>
   <div class="miniBottom">
     <span id="miniState"></span>
+    <button id="switchMini" type="button" hidden>صوت فقط</button>
     <button id="miniSource" type="button">نسخ رابط المصدر</button>
   </div>
 </section>
@@ -359,14 +364,15 @@ button.track .trackInfo{flex:1;min-width:0;overflow-wrap:anywhere}
 <script>'use strict';
 const mediaLibrary = (() => {
  const $=id=>document.getElementById(id);
- const {albums,artists,players,videos}=JSON.parse($('media').textContent);
+ const {albums,artists,players,videos,streams={}}=JSON.parse($('media').textContent);
  const el=(node,tag,label='',cls='')=>{
    const out=document.createElement(tag);out.textContent=label;
    if(cls)out.className=cls;
    node.append(out);return out;
  };
  const shell=$('mini'),screen=$('miniMedia'),file=$('miniFile'),sizeButton=$('resizeMini');
- let selected=null,origin=null,blobURL='',copyToken=0;
+ const modeButton=$('switchMini');
+ let selected=null,origin=null,blobURL='',copyToken=0,activeMedia=null;
  function copyBtn(btn,link,label){
    btn.textContent=label;
    btn.onclick=async()=>{
@@ -386,7 +392,16 @@ const mediaLibrary = (() => {
    sizeButton.setAttribute('aria-label',sizeButton.title);
  }
  function clearMedia(){
+   if(activeMedia){
+     activeMedia.onerror=null;
+     activeMedia.pause();
+     activeMedia.removeAttribute('src');
+     activeMedia.load();
+     activeMedia=null;
+   }
    screen.replaceChildren();
+   modeButton.hidden=true;
+   modeButton.onclick=null;
    screen.className='';
    file.value='';
    if(blobURL)URL.revokeObjectURL(blobURL);
@@ -422,16 +437,31 @@ const mediaLibrary = (() => {
    origin=button;
    origin.setAttribute('aria-current','true');
    if(repeat){wide(false);return}
-   selected=entry;clearMedia();
+   selected=entry;
    $('miniName').textContent=entry.title;
    $('miniName').title=entry.title;
    $('miniBy').textContent=entry.person;
-   $('miniState').textContent=entry.duration?'صوت الشيعة · '+entry.duration:entry.kind===0?'معاينة · يوتيوب':'يوتيوب';
-   copyBtn($('miniSource'),entry.source,'نسخ رابط المصدر');
    shell.hidden=false;shell.scrollTop=0;
    document.documentElement.classList.add('playing');
    wide(false);
-   if(entry.kind===0){details(entry);return}
+   if(entry.kind===0){
+     clearMedia();
+     $('miniState').textContent=entry.duration?'صوت الشيعة · '+entry.duration:'معاينة · يوتيوب';
+     copyBtn($('miniSource'),entry.source,'نسخ رابط المصدر');
+     details(entry);
+     return;
+   }
+   showVideo(entry);
+ }
+ function showVideo(entry){
+   clearMedia();
+   $('miniState').textContent='يوتيوب';
+   copyBtn($('miniSource'),entry.source,'نسخ رابط المصدر');
+   if(streams[entry.id]){
+     modeButton.hidden=false;
+     modeButton.textContent='صوت فقط';
+     modeButton.onclick=()=>showAudio(entry);
+   }
    const iframe=document.createElement('iframe');
    iframe.title=entry.title+' · '+entry.person;
    iframe.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
@@ -439,6 +469,32 @@ const mediaLibrary = (() => {
    iframe.referrerPolicy='strict-origin-when-cross-origin';
    iframe.src='https://www.youtube-nocookie.com/embed/'+entry.id+'?playsinline=1&hl=ar&rel=0&autoplay=1';
    screen.replaceChildren(iframe);
+ }
+ function showAudio(entry){
+   clearMedia();
+   const urls=streams[entry.id];
+   let index=0;
+   modeButton.hidden=false;
+   modeButton.textContent='عرض الفيديو';
+   modeButton.onclick=()=>showVideo(entry);
+   $('miniState').textContent='صوت فقط';
+   screen.className='details';
+   const info=el(screen,'small','تسجيل مستقل بصوت '+entry.person+'، قد تختلف مدّته عن الفيديو.');
+   info.setAttribute('role','status');
+   const player=activeMedia=el(screen,'audio');
+   player.controls=true;player.dir='ltr';
+   player.setAttribute('aria-label',entry.title+' بصوت '+entry.person);
+   function play(){
+     copyBtn($('miniSource'),urls[index],'نسخ رابط الصوت');
+     player.src=urls[index];
+     player.play().catch(()=>{});
+   }
+   player.onerror=()=>{
+     if(activeMedia!==player)return;
+     if(++index<urls.length){play();return}
+     info.textContent='تعذّر تحميل الصوت. يمكنك الرجوع إلى الفيديو.';
+   };
+   play();
  }
  function connect(button,entry){
    const action=entry.kind===0?'التفاصيل':'التشغيل في نافذة مصغّرة';
@@ -456,7 +512,7 @@ const mediaLibrary = (() => {
    const isVideo=chosen.type.startsWith('video/');
    if(!isVideo&&!chosen.type.startsWith('audio/')){$('miniState').textContent='اختر ملف صوت أو فيديو';return}
    clearMedia();
-   const player=document.createElement(isVideo?'video':'audio');
+   const player=activeMedia=document.createElement(isVideo?'video':'audio');
    player.controls=true;player.playsInline=true;player.dir='ltr';
    blobURL=URL.createObjectURL(chosen);
    player.src=blobURL;
