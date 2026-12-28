@@ -1,0 +1,4 @@
+User-Agent: *
+Allow: /qoran/
+
+Sitemap: https://tgg4.cc/qoran/sitemap.xml
