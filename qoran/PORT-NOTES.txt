@@ -1,3 +1,5 @@
 Open Tarteel 2.2.0 (MIT) source: https://github.com/adelpro/open-tarteel/tree/4f4cb7af7dc10be21b6c86e29f6337914f863c19
-Adaptation and development: Abualhasan Abdulhadi / ابوالحسن عبدالهادي © 2026.
+Adaptation and development: Abualhasan Abdulhadi / أبوالحسن عبدالهادي © 2026.
 Static deployment at /qoran with native provider settings, offline downloads, word-level follow-along where supported, full Hafs reader, verse search, bookmarks, offline reading, personal notes, daily reading goals, and continuous or verse-by-verse layouts. Quran data is redistributed verbatim; gzip packs contain the original JSON documents as strings, with the original manifest hashes. See QURAN-DATA-SOURCES.md and LICENSE.txt. Direct public provider endpoints depend on upstream availability; Quran Foundation and Qurani were unavailable during deployment testing.
+
+Arabic interface edition © 2026 أبوالحسن عبدالهادي. See Arabic-Edition.zip for the TSX, styles, build adapter and integrity checks for this edition. The original overlay remains in Source-2.2.0.zip. No scripture packs were changed.
