@@ -332,9 +332,9 @@ const mediaLibrary = (() => {
    const tracks=ordered.flatMap(([album,num])=>albums[num][2].map(([title,duration,person],i)=>{
      const page=1+Math.floor(i/20);
      const link='https://shiamedia.com/cat-'+albums[num][1]+(page>1?'/page-'+page:'')+'#:~:text='+encodeURIComponent(title).replace(/-/g,'%2D');
-     return {title,duration,album,num,link,person:person||artists[0][0],search:normal([title,album,'باسم الكربلائي',person||''].join(' '))};
+     return {title,titleKey:normal(title),duration,album,num,link,person:person||artists[0][0],search:normal([title,album,'باسم الكربلائي',person||''].join(' '))};
    }));
-   const byVideo=videos.map((v,i)=>({title:v[1],person:v[2],album:'يوتيوب',link:url(v[3]),search:normal(v[1]+' '+v[2]),index:i}));
+   const byVideo=videos.map((v,i)=>({title:v[1],titleKey:normal(v[1]),person:v[2],album:'يوتيوب',link:url(v[3]),search:normal(v[1]+' '+v[2]),index:i}));
    const artistWords=artists.map(a=>normal(a[0]));
    let active=-1,limit=24;
    function toggle(read){
@@ -358,6 +358,11 @@ const mediaLibrary = (() => {
      if(active<0&&!words.length)chosen=[0];
      const results=(active<=0?tracks.filter(t=>(collection<0||t.num===collection)&&matches(words,t.search)):[]);
      if(collection<0)for(const v of byVideo)if((active<0||v.person===artists[active][0])&&matches(words,v.search))results.push(v);
+     if(words.length){
+       const phrase=words.join(' ');
+       const rank=t=>t.titleKey===phrase?0:t.titleKey.startsWith(phrase)?1:matches(words,t.titleKey)?2:3;
+       results.sort((a,b)=>rank(a)-rank(b));
+     }
      if(!more){
        profiles.replaceChildren();list.replaceChildren();limit=24;
        for (const i of chosen){
@@ -377,7 +382,7 @@ const mediaLibrary = (() => {
        const a=external(list,item.link,'','track');
        el(a,'span','▶','pin');
        const meta=el(a,'div');el(meta,'strong',item.title);
-       el(meta,'small',item.person+' · '+item.album);
+       el(meta,'small',item.person+(item.duration?' · '+item.album:''));
        const go=el(a,'span','','go');
        if(item.duration)el(go,'bdi',item.duration).dir='ltr';
        el(go,'span',item.duration?'الاستماع ↖':'يوتيوب ↖');
@@ -415,11 +420,19 @@ const mediaLibrary = (() => {
      $('problem').hidden=true;
      if(src){
        audio.setAttribute('aria-label',row.title+' بصوت '+name);
-       audio.onerror=()=>{$('problem').hidden=false;};
+       audio.onerror=()=>{
+         const alternative=options.findIndex(([who,stream])=>!stream && who===name);
+         if(alternative>=0){
+           picker.value=String(alternative);
+           picker.onchange();
+           $('problem').textContent='تعذّر البث الصوتي. اختر عرض الدعاء من يوتيوب بصوت القارئ نفسه.';
+         }else $('problem').textContent='تعذّر تشغيل التسجيل. جرّب قارئًا آخر أو افتح مصدر الصوت.';
+         $('problem').hidden=false;
+       };
        audio.onplaying=()=>{$('problem').hidden=true;};
        audio.src=src;
      }else{
-       const play=el(screen,'button','▶ عرض تلاوة الدعاء من يوتيوب','start');
+       const play=el(screen,'button','▶ عرض التسجيل من يوتيوب','start');
        play.onclick=()=>{
          const frame=document.createElement('iframe');
          frame.title=row.title+' بصوت '+name;
