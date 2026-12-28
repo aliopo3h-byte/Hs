@@ -1,4 +1,4 @@
-const VERSION='qoran-web-v1', OFFLINE='qoran-offline-downloads-v1';
+const VERSION='qoran-web-v2', OFFLINE='qoran-offline-downloads-v1';
 const BASE='/qoran/';
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(VERSION).then(async cache => {
