@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="ar" dir="rtl" class="videos">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>بحث الفيديو | القرآن الكريم</title>
+<meta name="description" content="ابحث في فيديوهات مختارة من يوتيوب للقرآن الكريم والأدعية والقصائد الحسينية والمحاضرات الدينية.">
+<meta name="theme-color" content="#0c493f">
+<link rel="canonical" href="https://tgg4.cc/qoran/videos/">
+<link rel="manifest" href="/qoran/manifest.webmanifest">
+<link rel="icon" href="/qoran/images/icon-192.png">
+<script>try{const choice=(localStorage.getItem('qoran:v2:theme-preference')||'system').replace(/"/g,'');document.documentElement.classList.toggle('dark',choice==='dark'||choice==='system'&&matchMedia('(prefers-color-scheme: dark)').matches)}catch{}</script>
+<style>@font-face{font-family:Tajawal;src:url(/qoran/fonts/Tajawal-Regular.ttf);font-display:swap}
+@font-face{font-family:Tajawal;font-weight:700;src:url(/qoran/fonts/Tajawal-Bold.ttf);font-display:swap}
+@font-face{font-family:Amiri;src:url(/qoran/fonts/Amiri-Regular.ttf);font-display:swap}
+:root{--paper:#fffefa;--bg:#f7f5ef;--text:#16332e;--line:#e2dfd3;--muted:#5e6861;--accent:#086552;--soft:#e2f1e9;--hero:#0c493f;--deep:#072e2c;--gold:#936a2c;--size:26px;--bottom:calc(72px + env(safe-area-inset-bottom));color-scheme:light}
+.poems{--accent:#872742;--soft:#f6e6e7;--hero:#72273c;--deep:#401425;--text:#361d26;--muted:#705e62}
+.dark{--text:#f3f2eb;--bg:#0f1c1a;--paper:#162824;--line:#324641;--muted:#b1c1b7;--accent:#8edec3;--soft:#234139;--gold:#e9c480;color-scheme:dark}
+.dark.poems{--bg:#1a1317;--paper:#271c21;--line:#4a333e;--muted:#d0bcc5;--accent:#f2a5b7;--soft:#482632}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body,h1,p{margin:0}
+body{background:var(--bg);color:var(--text);font:16px/1.55 Tajawal,sans-serif;-webkit-text-size-adjust:100%;padding-bottom:var(--bottom)}
+input,button{font:inherit;color:inherit;border:0;background:transparent}
+button,a{touch-action:manipulation;color:inherit;cursor:pointer;text-decoration:none}
+button{display:inline-flex;justify-content:center;align-items:center;min-width:42px;min-height:42px;padding:6px;border-radius:12px}
+a:focus-visible,button:focus-visible,.field:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+h1:focus{outline:none}
+main{width:min(1040px,94%);margin:auto;padding-top:24px}
+header{position:relative;isolation:isolate;overflow:hidden;padding:26px 40px 38px;border-radius:26px;color:#fffdf4;background:linear-gradient(113deg,var(--hero),var(--deep))}
+header:before{content:'';position:absolute;inset:0;background:url(/qoran/edition/tiles.svg);mask-image:linear-gradient(to left,#000,transparent 95%);opacity:.14;z-index:-2}
+.shrine{position:absolute;z-index:-1;bottom:0;left:0;height:100%;color:var(--deep)}
+.poems .flag{fill:#fd6479}
+.home,#back{display:inline-flex;align-items:center;gap:4px;font-weight:700}
+.home{color:#ffe0a5;min-height:36px}
+.home svg{width:16px}
+header h1{margin:14px 0 2px;font-size:clamp(32px,4vw,43px);line-height:1.4}
+header p{color:#fff4e2;font-size:18px}
+.field{display:flex;padding:0 17px;gap:10px;align-items:center;margin:20px 0 12px;background:var(--paper);color:var(--muted);border-radius:16px;border:1px solid var(--line)}
+.field input{outline:0;color:var(--text);width:100%;min-width:0;height:55px;font-size:17px}
+input::placeholder{color:var(--muted);opacity:1}
+#filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#filters button{border-radius:24px;border:1px solid var(--line);background:var(--paper);padding:7px 16px 5px;gap:6px;font-weight:700;font-size:15px}
+#filters [aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+#filters svg{width:16px;height:17px}
+.count{display:flex;align-items:center;gap:14px;color:var(--muted);margin:21px 1px 13px;font-size:15px}
+.count span{flex:1;height:1px;background:var(--line)}
+#cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:19px;position:relative;min-width:0;background:var(--paper);transition:border-color .18s}
+.card>a{display:block;padding:20px 21px 13px;border-radius:inherit}
+.card strong{display:block;font-size:22px;font-weight:700;padding-inline-end:36px;line-height:1.55}
+.card small{font-size:14px;color:var(--muted);display:block;margin-top:4px;padding-inline-end:28px}
+.card p{margin:12px 0 10px;font:22px/1.85 Amiri,serif;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta,.tools,.after,aside>div,.bar,nav,nav a,.meta b{display:flex;align-items:center}
+.meta,.after,.bar,aside>div{justify-content:space-between}
+.meta{gap:6px;color:var(--gold);font-size:14px;border-top:1px solid var(--line);padding-top:10px}
+.meta b{color:var(--accent);gap:5px}
+.meta svg{height:17px;width:17px}
+.mark{color:var(--muted);position:absolute;left:11px;top:12px}
+.mark[aria-pressed=true],#keep[aria-pressed=true]{color:var(--accent);background:var(--soft)}
+button[aria-pressed=true] svg{fill:currentColor}
+#empty{padding:48px 0;text-align:center}
+#empty button{color:var(--accent);font-weight:700;margin-top:10px}
+#viewer{margin:auto;max-width:830px}
+.bar{position:sticky;top:0;z-index:4;background:var(--bg);padding:10px 0;gap:6px}
+.tools{border-radius:14px;gap:2px;padding:2px;background:var(--paper);border:1px solid var(--line)}
+#back,.after{color:var(--accent);font-weight:700;min-height:44px}
+article{border-radius:24px;background:var(--paper);border:1px solid var(--line);overflow:hidden}
+.heading{padding:35px 20px 25px;text-align:center;background:linear-gradient(var(--soft),transparent)}
+#context,.end{color:var(--gold);font-size:15px;font-weight:700}
+#name{color:var(--accent);font:normal clamp(32px,4vw,40px)/1.6 Amiri,serif;margin:8px auto}
+#byline{font-weight:700;font-size:17px}
+aside{width:min(90%,550px);margin:0 auto 20px;padding:14px 16px;background:var(--soft);border-radius:18px}
+aside>div{gap:8px;flex-wrap:wrap;margin-bottom:8px}
+aside a,.end a,.credits a{text-decoration:underline;text-underline-offset:4px;color:var(--accent);font-size:14px}
+audio{display:block;width:100%;height:50px}
+#problem{margin-top:10px;font-size:15px}
+#reading{font:var(--size)/2.12 Amiri,serif;text-align:center;padding:0 clamp(14px,4vw,52px);overflow-wrap:anywhere}
+#reading p{margin:0 auto;padding:14px 0;max-width:680px}
+#reading p+p{border-top:1px solid var(--line)}
+#reading p:first-child{color:var(--accent)}
+#reading span{display:block}
+#reading .instruction{color:var(--accent);font:700 17px/1.8 Tajawal,sans-serif;background:var(--soft);border-radius:12px;margin:12px auto;padding:8px}
+.poems #reading p{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px 0}
+.poems #reading.large p{grid-template-columns:1fr;gap:0}
+#reading .gap{display:block;font-family:Tajawal,sans-serif;color:var(--gold)}
+.end,.credits{text-align:center}
+.end{margin:12px auto 32px}
+.end span{display:block;font:32px/1.8 Amiri,serif}
+.credits{font-size:14px;color:var(--muted);margin:28px 0 22px}.credits p+p{margin-top:4px}
+.after{margin:12px auto 0}
+#message:not(:empty){position:fixed;z-index:7;bottom:calc(var(--bottom) + 12px);left:50%;transform:translateX(-50%);width:max-content;max-width:90%;background:var(--text);color:var(--paper);border-radius:12px;padding:10px 16px}
+footer{position:fixed;bottom:0;inset-inline:0;padding:7px 10px calc(7px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--paper);z-index:5}
+nav{margin:auto;max-width:930px;gap:5px}
+nav a{color:var(--muted);min-height:46px;font-weight:700;font-size:15px;flex:1;gap:8px;padding:9px 4px;justify-content:center;border-radius:12px}
+nav a[aria-current]{color:var(--accent);background:var(--soft)}
+@media (hover:hover){.card:hover,#filters button:hover{border-color:var(--accent)}nav a:hover,.tools button:hover,.mark:hover{background:var(--soft);color:var(--accent)}.home:hover,.after a:hover{text-decoration:underline}}
+@media(max-width:780px){
+ main{padding-top:12px;width:calc(100% - 28px)}
+ header{padding:15px 20px 24px;border-radius:20px}
+ header p{max-width:58%;font-size:15px}
+ header h1{font-size:29px;margin:7px 0 3px}
+ .shrine{width:56%;height:auto;left:-4%}
+ #cards{grid-template-columns:1fr;gap:12px}
+ .card>a{padding:16px 16px 12px}
+ .card p{margin:6px 0 9px;font-size:21px}
+ .card strong{font-size:20px}
+ .card small{margin:2px 0}
+ #filters{gap:7px}
+ #filters button{padding:6px 11px 4px;font-size:14px;min-height:39px}
+ .field{margin:14px 0 10px;padding:0 12px;gap:6px}
+ .field input{font-size:16px;height:50px}
+ .count{margin:16px 0 11px}
+ .poems #reading p{grid-template-columns:1fr;gap:0;padding:12px 0}
+ .heading{padding:25px 12px 16px}
+ .bar{padding:6px 0 10px}
+ article{border-radius:18px}
+ #viewer{margin-top:-6px}
+ aside{padding:12px;width:94%}
+ footer{padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+ nav{gap:1px}
+ nav a{flex-direction:column;gap:5px;padding:7px 0 5px;font-size:clamp(10px,2.94vw,13px);line-height:1.2;min-height:55px}
+}
+@media(max-width:460px){.shrine{width:62%;left:-9%}header{padding:12px 15px 22px}header p{max-width:62%}header h1{font-size:26px}.tools{gap:0}.field input::placeholder{font-size:14px}}
+@media(max-width:360px){.tools button{min-width:38px}.shrine{width:60%;left:-13%}.field input::placeholder{font-size:12px}header h1{font-size:23px}}
+.vlink{display:inline-block;font-weight:700;margin:15px 2px 0;color:var(--accent)}
+.vlink+.field,.vlink+#texts .field{margin-top:9px}
+.chips,.modes,.controls,.profile,.track,.links{display:flex;align-items:center;gap:9px}
+.chips{flex-wrap:wrap}
+.chips button{font-size:15px;border-radius:25px;background:var(--paper);border:1px solid var(--line);padding:7px 16px 5px;font-weight:700}
+.chips button[aria-pressed=true],.more,.start{color:var(--paper);background:var(--accent);border-color:var(--accent)}
+.modes{background:var(--paper);border:1px solid var(--line);border-radius:17px;margin-top:18px;padding:6px;gap:4px;text-align:center;color:var(--muted)}
+.modes>*{font-size:17px;font-weight:700;flex:1;white-space:nowrap}
+.modes a{color:var(--accent)}
+.modes button[aria-pressed=true]{background:var(--soft);color:var(--accent)}
+.controls{margin-top:16px;font-weight:700}
+select{font:inherit;font-size:16px;padding:9px 12px;max-width:100%;min-width:0;cursor:pointer;background:var(--paper);color:var(--text);border:1px solid var(--line);border-radius:11px}
+.controls select{flex:1}
+.choose{display:flex;align-items:center;gap:8px;margin-bottom:14px;font-size:15px;font-weight:700}
+.choose select{flex:1;min-height:45px}
+#embedded{display:block}
+#embedded iframe{width:100%;min-height:210px;aspect-ratio:16/9;border:none;border-radius:12px;display:block;background:#111}
+.start{display:block;width:100%;padding:12px;min-height:50px;font-weight:700}
+#videoResults,#tracks{display:grid;gap:14px;grid-template-columns:repeat(3,minmax(0,1fr))}
+#tracks{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.profile,.film,.track{background:var(--paper);border-radius:16px;border:1px solid var(--line);overflow:hidden}
+.profile{background:var(--soft);padding:16px 20px;margin-top:16px;justify-content:space-between;flex-wrap:wrap}
+.profile strong,.caption strong,.track strong{display:block;line-height:1.5;font-size:19px}
+.profile small,.track small,.caption span{font-size:14px;color:var(--muted)}
+.links{flex-wrap:wrap}
+.links a{padding:9px 13px 7px;border-radius:10px;color:var(--accent);background:var(--paper);font-size:15px;font-weight:700}
+.track{padding:15px 13px;gap:12px;transition:border-color .18s}
+.track>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.track strong{font-size:17px}
+.go{display:grid;justify-items:end;color:var(--accent);gap:3px;font-size:14px;font-weight:700;flex-shrink:0}
+.go bdi{color:var(--muted);font-size:15px;font-weight:400}
+.pin,.play{display:grid;place-items:center;width:39px;height:39px;font:14px/1 sans-serif;border-radius:50%;padding-left:2px;background:var(--soft);color:var(--accent);flex-shrink:0}
+.cover{aspect-ratio:16/9;position:relative;background:var(--deep) url(/qoran/edition/tiles.svg)}
+.cover img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover}
+.cover .play{position:absolute;inset:auto auto 10px 10px;background:#091615dd;color:white;border:1px solid #ffffff75}
+.caption{padding:12px 16px 15px}
+.caption small{display:block;font-size:14px;color:var(--accent);font-weight:700}
+.caption strong{margin:5px 0 3px}
+.more{min-width:155px;padding:11px 22px 9px;font-weight:700;margin:20px auto 4px;display:block}
+#none,#unmatched{padding:35px 8px;text-align:center;font-size:18px}
+@media(hover:hover){.track:hover,.film:hover,.chips button:hover{border-color:var(--accent)}.links a:hover,.modes a:hover,.vlink:hover{text-decoration:underline}}
+@media(max-width:850px){#videoResults{grid-template-columns:repeat(2,minmax(0,1fr))}#tracks{grid-template-columns:1fr}.chips{gap:6px}.chips button{font-size:14px;min-height:39px;padding:7px 12px 5px}.modes>*{font-size:15px}.profile{padding:13px}.controls{font-size:14px}.track{padding:12px;gap:10px}}
+@media(max-width:610px){.choose{display:block}.choose select{display:block;width:100%;margin-top:6px}#videoResults{grid-template-columns:1fr;gap:10px}.film{display:flex;align-items:center}.cover{width:39%;align-self:stretch;flex-shrink:0;min-height:105px;aspect-ratio:auto}.caption{padding:12px}.caption strong{font-size:17px}.caption small,.caption span{font-size:13px}.cover .play{height:30px;width:30px;font-size:12px;inset:auto auto 6px 6px}.modes>*{font-size:14px}.chips button{font-size:13px;padding:7px 9px 5px}.links a{font-size:14px}.profile strong{font-size:18px}.track small{font-size:13px}.pin{width:32px;height:32px}.track strong{font-size:16px}.go{font-size:13px}.modes{margin-top:13px}.controls{align-items:stretch;flex-direction:column;gap:4px}}
+@media(max-width:385px){.modes>*{font-size:12px}.modes{gap:2px;padding:4px}.modes button{padding:6px 2px}.track{gap:7px;padding:10px}.caption{padding:9px}.caption strong{font-size:15px}}
+</style>
+</head>
+<body>
+<main>
+<header><svg class="shrine" aria-hidden="true" viewBox="0 0 410 206" xmlns="http://www.w3.org/2000/svg" fill="none">
+<defs>
+<linearGradient id="gold" x2=".95" y2=".3"><stop stop-color="#a77948"/><stop offset=".28" stop-color="#edc680"/><stop offset=".46" stop-color="#ffe4a9"/><stop offset="1" stop-color="#b47b44"/></linearGradient>
+<g id="tower">
+<path d="M-9 0v-69h18V0M-8-76v-26h16v26M-8-106q-4-9 8-21 12 12 8 21" fill="url(#gold)"/>
+<path d="M-10-7h20M-10-12h20M-11-61h22M-14-75h28l-5 8H-9Zm3-30h22M0-125v-14" stroke="#ffdd95" stroke-width="2"/>
+<path d="M-12-75v-6h24v6M-4-81v-14q4-9 8 0v14" stroke="#72492b"/>
+<circle cy="-134" r="2.6" fill="#ffe4a9"/>
+</g>
+<path id="star" d="m0-5 1 4 4 1-4 1-1 4-1-4-4-1 4-1z" fill="#ffe4a9"/>
+</defs>
+<circle cx="150" cy="176" r="141" stroke="#efc582" opacity=".22"/>
+<circle cx="150" cy="176" r="133" stroke="#efc582" stroke-dasharray="1 5" opacity=".36"/>
+<path d="M244 36a18 18 0 1 0 16 24 21 21 0 1 1-16-24" fill="#ffdf9b"/>
+<use href="#star" x="28" y="64"/><use href="#star" x="85" y="46"/><use href="#star" x="320" y="102"/><use href="#star" x="202" y="63"/><use href="#star" x="115" y="86"/>
+<g fill="#efc582" opacity=".6"><circle cx="320" cy="32" r="2"/><circle cx="285" cy="64" r="1.1"/><circle cx="68" cy="116" r="1.4"/><circle cx="83" cy="79" r="1.5"/><circle cx="300" cy="125" r="1.4"/><circle cx="123" cy="28" r="1.4"/></g>
+<path d="M0 206v-57q18-27 39 3v33h35q1-33 24-35t25 35h120q7-25 32-25 27 0 28 25h15q7-13 19-13t22 15h40v19" fill="#ffd687" opacity=".18"/>
+<use href="#tower" x="52" y="201"/><use href="#tower" x="256" y="220"/>
+<path d="M148 89V26" stroke="#f3cd89" stroke-width="2"/>
+<path class="flag" d="M148 29c17-10 27 10 52 0-14 18-36 3-52 19Z" fill="#e5bd73"/>
+<circle cx="148" cy="61" r="3" fill="#ffe4a9"/><circle cx="148" cy="70" r="5" fill="#ffe4a9"/>
+<path d="M93 170C67 115 121 108 148 78c27 30 81 37 55 92Z" fill="url(#gold)"/>
+<path d="M106 170q-14-45 42-92-37 50-20 92m62 0q14-45-42-92 37 50 20 92" stroke="#a66935" opacity=".4"/>
+<path d="M92 170h112v35H92" fill="#ae8143"/><path d="M87 168h122M91 173h114M91 181h114" stroke="#ffe4a9" stroke-width="2.2"/>
+<path d="M0 197h24v-10h57v11h130v-9h48v12h79l52 9H0Z" fill="currentColor"/>
+</svg>
+
+<a href="/qoran/" class="home"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg> القرآن الكريم</a>
+<h1>بحث الفيديو</h1><p>مختارات من يوتيوب للقرآن والأدعية والقصائد والمحاضرات</p>
+</header>
+<div class="field"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 17l5 5M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0"/></svg><input type="search" id="search" placeholder="ابحث باسم القارئ أو السورة أو القصيدة" aria-label="البحث في الفيديوهات الدينية" autocomplete="off" maxlength="120"></div>
+<div id="categories" role="group" aria-label="تصفية الفيديوهات" class="chips"></div>
+<div class="count"><b id="matched" role="status"></b><span></span></div>
+<div id="videoResults"></div>
+<p id="none" hidden>لا توجد نتائج دينية مطابقة.</p>
+<button type="button" class="more" id="nextVideos">عرض المزيد</button>
+<noscript>فعّل جافاسكربت للبحث في الفيديوهات.</noscript>
+<div class="credits">تطوير النسخة · أبوالحسن عبدالهادي © ٢٠٢٦</div>
+</main>
+<footer><nav aria-label="التنقل الرئيسي"><a href="/qoran/" class="q-nav-extra"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-8H9v8H4a1 1 0 0 1-1-1Z"/></svg><span>الرئيسية</span></a><a href="/qoran/read/" class="q-nav-extra"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg><span>المصحف</span></a><a href="/qoran/duas/" class="q-nav-extra"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4v8l4 3-2-4q-.5-1 .5-1.5T9 10l2 3q1 1 1 4v4H8l-5-6V5q0-2 2-1ZM19 4v8l-4 3 2-4q.5-1-.5-1.5T15 10l-2 3q-1 1-1 4v4h4l5-6V5q0-2-2-1Z"/></svg><span>الأدعية</span></a><a href="/qoran/poems/" class="q-nav-extra"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 22V3m0 1C11 0 13 8 21 3v11c-8 5-10-3-16 1"/></svg><span>القصائد</span></a><a href="/qoran/contact/" class="q-nav-extra"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v14H9l-6 4zM7 9h10M7 13h6"/></svg><span>تواصل</span></a><a href="/qoran/settings/" class="q-nav-extra"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h5m4 0h7M4 18h8m4 0h4M4 12h11m4 0h1M9 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0M15 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0M12 18a2 2 0 1 0 4 0 2 2 0 1 0-4 0"/></svg><span>الإعدادات</span></a></nav></footer>
+<script id="media" type="application/json">{"videos":[[0,"يا حسين","باسم الكربلائي","njAyA7AEKCQ",""],[1,"دعاء كميل","أباذر الحلواجي","zsG66Mm7bDg","kumayl"],[2,"سورة يس بالطور العراقي","ميثم التمار","uAHvBbXx-IA",""],[3,"شهادة الإمام الحسين","أحمد الوائلي","bJ1efW88gfo",""],[0,"ليالي الجروح","محمد باقر الخاقاني","T0ZDIFvvtJc",""],[1,"دعاء العهد","أباذر الحلواجي","KymWN2_x9Mc","ahd"],[2,"سورة يس","عامر الكاظمي","CJ8rBRcDtek",""],[0,"عباس بونينك","مسلم الوائلي","1FVpkxQeUjo",""],[1,"دعاء التوسل","أباذر الحلواجي","gIWWLYAXQMQ","tawassul"],[1,"دعاء التوسل","مهدي سماواتي","QO5Oe8AIa2Y","tawassul"],[1,"دعاء الندبة","أباذر الحلواجي","Mtp78rzt8c4","nudba"],[1,"دعاء الندبة","مهدي سماواتي","WEMqvdvGttQ","nudba"],[1,"دعاء الصباح","أباذر الحلواجي","kbjk_XnIVXc","sabah"],[1,"دعاء الفرج · إلهي عظم البلاء","أباذر الحلواجي","bdJSkJJ2vC4","faraj"],[1,"دعاء الحفظ · اللهم كن لوليك","أباذر الحلواجي","RVgm13u4Y88","hujjah"],[1,"دعاء الافتتاح","أباذر الحلواجي","NFVqvewgnM0","iftitah"],[1,"دعاء الافتتاح","علي فاني","qvi4RnGn5bQ","iftitah"],[1,"دعاء الشدائد · يا من تحل به عقد المكاره","أباذر الحلواجي","qnQsY6-0qvY","distress"],[1,"دعاء الشدائد · يا من تحل به عقد المكاره","حسين غريب","87e_uUx0vsw","distress"],[1,"دعاء الإمام السجاد للوالدين","أباذر الحلواجي","Umu8PHKLVGE","parents"],[1,"دعاء طلب العافية","حسين غريب","GOVJxjEtx4E","wellbeing"],[1,"دعاء طلب العافية","أبو أيمن","u_5OfDSbu10","wellbeing"],[1,"مناجاة التائبين","أباذر الحلواجي","MlEo2gvWUzA","taibin"],[1,"مناجاة المطيعين","أباذر الحلواجي","eyi-Ri8jrI0","mutieen"],[1,"مناجاة المريدين","أباذر الحلواجي","1DVBH_dXOnw","muridin"],[1,"دعاء كميل","ميثم التمار","0oVZWB0KBTg","kumayl"],[1,"دعاء كميل","حسين غريب","nEyTn8wtNBM","kumayl"],[1,"دعاء كميل","علي فاني ومحسن فرهمند ومصطفى الموسوي","gQupX32jfEI","kumayl"],[1,"زيارة عاشوراء","حسين غريب","cocsy59lRI4",""],[1,"زيارة وارث","حسين غريب","sAK2wgACCtA",""],[1,"زيارة وارث","أباذر الحلواجي","LE6mJRpnOBA",""],[1,"دعاء طلب الحاجة","أباذر الحلواجي","Jm2YMHReaKA",""],[1,"مناجاة الإمام علي","أباذر الحلواجي","PkIGapSXnAc",""],[1,"دعاء المجير","مهدي سماواتي","sTb51gyvd30",""],[2,"سورة البقرة","ميثم التمار","lPpMbZBMcuU",""],[2,"سورة البقرة بالطور العراقي","ميثم التمار","tQlohCYnCvk",""],[2,"سورة الأنبياء","ميثم التمار","mxZ_kVXeDsY",""],[2,"سورة النور","ميثم التمار","pdGqgT2KPsk",""],[2,"سورة الملك","ميثم التمار","bcCJmcht_Co",""],[2,"القرآن الكريم كاملًا","عامر الكاظمي","NZxz3I4OZMk",""],[2,"سورة البقرة","عامر الكاظمي","Kr4dWML8Cu0",""],[2,"سورة الفتح","عامر الكاظمي","7j_SR98LQ2A",""],[2,"سورة الكهف","مشاري العفاسي","-FxEYa8joK8",""],[2,"سورة الكهف","ناصر القطامي","7Cw4Iq1_ork",""],[2,"سورة البقرة","مشاري العفاسي","g7_VTq7FSN4",""],[2,"سورة يس","عبد الباسط عبد الصمد","1zGdic_pYwM",""],[2,"سورة يوسف","عبد الباسط عبد الصمد","7UI-LuzLMak",""],[2,"سورة مريم","عبد الباسط عبد الصمد","nM2Da70XfEs",""],[2,"سورة البقرة","عبد الباسط عبد الصمد","A-zMsJOs7iA",""],[2,"سورة الكهف","عبد الباسط عبد الصمد","UR6vcevAi5o",""],[2,"سورة الفاتحة","ميثم التمار","ghWthv0QDm8",""],[2,"سورة الكهف","ميثم التمار","xKiZVp5LbIs",""],[2,"سورة الواقعة","ميثم التمار","jpCGbuu5qeM",""],[2,"سورة الرحمن","ميثم التمار","oJPE98vO5Bk",""],[2,"سورة يوسف","ميثم التمار","2GVPxpQMNLc",""],[2,"سورة مريم","ميثم التمار","D131WGRy4xA",""],[2,"سورة الفجر","ميثم التمار","23FdofLobvM",""],[2,"سورة الواقعة","عامر الكاظمي","UoTk-_-Fmng",""],[2,"سورة الرحمن","عامر الكاظمي","8qSG7pjeisM",""],[2,"آية الكرسي","عامر الكاظمي","SgxSgxCHD60",""],[3,"تشريع الأذان في الإسلام","أحمد الوائلي","EhiAjCejjkY",""],[3,"سمات أخلاق النبي الأكرم","أحمد الوائلي","3HhGu-D485I",""],[3,"إقامة الصلاة","أحمد الوائلي","5YbXNz22hQw",""],[3,"صبر أهل البيت على البلاء","حبيب الكاظمي","O0RSthzvfQs",""],[3,"أنواع الصبر","حبيب الكاظمي","2AVqAzkHztw",""],[3,"كيف تصبر على البلاء؟","حبيب الكاظمي","Q3vC8zfmTp0",""],[3,"كيف تقضي على الشر في نفسك؟","حبيب الكاظمي","HNfOi_DONVo",""],[3,"تفسير القرآن بالقرآن","أحمد الوائلي","JzHyZSm1LoA",""],[3,"أصحاب الإمام الحسين","أحمد الوائلي","jpNvqOvs740",""],[3,"الدليل القرآني على عصمة أئمة أهل البيت","أحمد الوائلي","ISNTdT-jf9E",""],[3,"فضائل الإمام علي","أحمد الوائلي","PZtumjSOuH0",""],[0,"طالع يباهل","باسم الكربلائي","8TCISkVhYUA",""],[0,"بالعافية","باسم الكربلائي","BzTH6NbOY6M",""],[0,"شهر المحرم","باسم الكربلائي","_VruVoUL_Rg",""],[0,"فرقة ورد","باسم الكربلائي","tXeTebm1syY",""],[0,"شمس العاشر","باسم الكربلائي","Y-NIfbCEcik",""],[0,"ماحَسّبِت هالكثُر","باسم الكربلائي","tFB5f7MlcIE",""],[0,"معقولة إنت حسين","باسم الكربلائي","qPVT19Mt5G8",""],[0,"آخر عدل","باسم الكربلائي","pIrnuAZh9pM",""],[0,"إشهدوله","باسم الكربلائي","Th3gWHldApw",""],[0,"إطوي الأرض","باسم الكربلائي","d4YQEWhTBZg",""],[0,"ما بيننا آيات","باسم الكربلائي","-F1Ht_jWhsM",""],[0,"العباس","باسم الكربلائي","6dDUl9I_rdE",""],[0,"كآيات","باسم الكربلائي","9k682rchU7w",""],[0,"سامحيني","باسم الكربلائي","spcyilt8KVw",""],[0,"بعد عاشوراء إني","باسم الكربلائي","VXKGOPcFvPQ",""],[0,"لُذْ بِأَبِيْ الفضلِ","باسم الكربلائي","6rjy9uUxzKw",""],[0,"صوتك يناديني","باسم الكربلائي","5yH4oHVqOpE",""],[0,"في حضرة الطف","باسم الكربلائي","UB641purU_Q",""],[0,"علاقة حب","باسم الكربلائي","lo06LvpCiow",""],[0,"فاطم تسأل","باسم الكربلائي","H3w44dbPVD0",""],[0,"أريد أنساك","باسم الكربلائي","jrd9uXTgsyg",""],[0,"ما سامحك","باسم الكربلائي","iceMIDzoGxQ",""],[0,"شنهو صار","باسم الكربلائي","9bXVm2wsbq8",""],[0,"يا فاطمة المظلومة","باسم الكربلائي","k_l0PC5Htuw",""],[0,"شكراً يا حسين","باسم الكربلائي","bnV26NYRQ3w",""],[0,"يا حسين بهيبتك","باسم الكربلائي","H0IeZJDuD4Q",""],[0,"محرم هلاله","باسم الكربلائي","6dTrd6bskgA",""],[0,"دخلت المجلس","باسم الكربلائي","2-gXrU5bhFw",""],[0,"عنوان الموت","باسم الكربلائي","KQrk-0KuTPo",""],[0,"أنت الأول وآخر ( هوسات )","باسم الكربلائي","mqbTdW7Hlrs",""],[0,"أعتذر منكم","باسم الكربلائي","eaupSOfUEVA",""],[0,"سولف ويه جفه","باسم الكربلائي","KL8N9ZdrZXk",""],[0,"مسلم ضرب","باسم الكربلائي","68ZOU7K9nQk",""],[0,"يومية منزل","باسم الكربلائي","enGAJyuoEMU",""],[0,"هان العرس","باسم الكربلائي","NVHC_5ftbu4",""],[0,"كربلاء","باسم الكربلائي","VoHjVaCJdcM",""],[0,"علي ابن أبي طالب","باسم الكربلائي","qJ_E5cmznmg",""],[0,"إقرأ","باسم الكربلائي","V5NBnEQ8wDk",""],[0,"ألم سبي حرم","باسم الكربلائي","lvdRRZgvyO4",""],[0,"انه أول من عاشت","باسم الكربلائي","PmmkE1HZwpE",""],[0,"عالي الرمح","باسم الكربلائي","rxQNlPYFrhw",""],[0,"فراقد وبدور","باسم الكربلائي","llQ_HJwqfMc",""],[0,"صاحب يقول","باسم الكربلائي","5EXb_q-YhAI",""],[0,"يقضن محرم وصفر","باسم الكربلائي","n_H53Gc_HEk",""],[0,"حرامات","باسم الكربلائي","HceI9kVdkrI",""],[0,"بين المهدي والعباس","باسم الكربلائي","A9qrszKBEGE",""],[0,"ذكرياتي","باسم الكربلائي","92l7sFbH-GU",""],[0,"زينب لفت","باسم الكربلائي","Eit9E_-q1hw",""],[0,"يا زينب","باسم الكربلائي","seOSu50W1es",""],[0,"زينب","باسم الكربلائي","iho9UvbsCj8",""],[0,"زينب لفت","باسم الكربلائي","E2ifqmTz3pY",""],[0,"يا زينب","باسم الكربلائي","S-LB-1O7U-4",""],[0,"مشي من كل مدينة","باسم الكربلائي","xqQihgd-18w",""],[0,"آيات الأربعين","باسم الكربلائي","VUen4Zg2QZY",""],[0,"يا مشاي","باسم الكربلائي","DtsjknSahzM",""],[0,"يالله نكصد كربله مشاية","باسم الكربلائي","kamMey8PJv4",""],[0,"فاطمة","باسم الكربلائي","Z2dok6ms8Z0",""],[0,"فاطمية","باسم الكربلائي","ya6llC-HxB0",""],[0,"ابمجالس فاطمة","باسم الكربلائي","Jyd-k4uyiNM",""],[0,"فاطم يفاطم","باسم الكربلائي","WqLtHB3qm_A",""],[0,"محرم جاي","مسلم الوائلي","Aoa7TyOVpzg",""],[0,"هل محرم","مسلم الوائلي","MhG-Etz9iwg",""],[0,"اللهم بلغنا محرم","مسلم الوائلي","ot0lw9K_QT8",""],[0,"يهالعالم","محمد باقر الخاقاني","IZGKmOR-ku8",""],[0,"وطن حبك","محمد باقر الخاقاني","xPe6yFzuT98",""],[0,"وهل الدين إلا الحب","محمد باقر الخاقاني","EA_dVxVyMnA",""],[0,"من عفت الخيم","محمد باقر الخاقاني","dfDJ3FqHJhw",""],[0,"إلهي إن چان ماأردن لأبو اليمة","جليل الكربلائي","YJxWsRQiSgY",""],[0,"هذه أرض كربلا","جليل الكربلائي","je26HFc2BbU",""],[0,"يبو فاضل تعنيتك دخيل وگاصد لبيتك","جليل الكربلائي","3oD_hg7IwTQ",""],[0,"رحلة سبي","جليل الكربلائي","eJIkQd0odN8",""],[0,"نزلت سيوف اهل الغدر","جليل الكربلائي","6zn-25P7o94",""],[0,"وبشر الصابرين","حسين الأكرف","u5dahH95CeI",""],[0,"محرم","حسين الأكرف","-YSKiOHJ9pk",""],[0,"انا على العهد","حسين الأكرف","OoYrsaTfUAs",""],[0,"رزقاً حسيني","حسين الأكرف","SnU1qFTX8BM",""],[0,"يمجهز حسين.. گلي القبر وين، دفن الامام الحسين وأهل بيته وأصحابه ع","نزار القطري","8vHwclMJRug",""],[0,"طريق الحسين","نزار القطري","Le1Kgv6i8g0",""],[0,"يا كلمة ؟","قحطان البديري","JT8enZHVevk",""],[0,"خادم","قحطان البديري","riaXwJ2BXr8",""],[0,"رحلة","قحطان البديري","lpO6Lmk92ak",""],[0,"قعدة حسينية","أباذر الحلواجي","It1LjgmCp60",""],[0,"شيخ الأنصار","أباذر الحلواجي","_7rNkAoToEQ",""],[0,"ياسين الرميثي لطمية يا قتيل العبرة","ياسين الرميثي","I8MNBNMTLS4",""],[0,"ياسين الرميثي لطمية أدور عليك يبن أمي","ياسين الرميثي","zHsRuY5uHVs",""],[0,"ياسين الرميثي لطمية بأبي أنت أمي يا حسين","ياسين الرميثي","BXDYT9y-a14",""],[0,"ياخو زينب","محمد باقر الخاقاني","c3EP4v8ajzY",""],[0,"عمتنا زينب","محمد باقر الخاقاني","07njZit4Wbc",""],[0,"قسماً بأغلى قسم","محمد باقر الخاقاني","oo_HgvqgXDg",""],[0,"هاي زينب","محمد باقر الخاقاني","rUnBSNJ9vpM",""],[0,"قصة أم البنين","محمد باقر الخاقاني","05lbpjJo7wA",""]]}</script>
+<script>'use strict';
+const mediaLibrary = (() => {
+ const $=id=>document.getElementById(id);
+ const {albums,artists,players,videos}=JSON.parse($('media').textContent);
+ const el=(node,tag,label='',cls='')=>{
+   const out=document.createElement(tag);out.textContent=label;
+   if(cls)out.className=cls;
+   node.append(out);return out;
+ };
+ const external=(node,url,label,cls)=>{
+   const a=el(node,'a',label,cls);
+   a.href=url;a.target='_blank';a.rel='noopener noreferrer';
+   return a;
+ };
+ const arabic=x=>x.toLocaleString('ar-IQ');
+ const normal=s=>s.normalize('NFKC').toLowerCase().replace(/[\u064b-\u065f\u0670\u06d6-\u06edـ]/g,'')
+    .replace(/[إأآٱ]/g,'ا').replace(/[یىئ]/g,'ي').replace(/ک/g,'ك').replace(/ؤ/g,'و').replace(/ة/g,'ه')
+    .replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[^\p{L}\p{N}]+/gu,' ').trim()
+    .replace(/اب[اوي]?\s*ذر/g,'اباذر').replace(/الحلواچي/g,'الحلواجي').replace(/عبد الباسط/g,'عبدالباسط').replace(/عبد الصمد/g,'عبدالصمد');
+ const url=id=>'https://www.youtube.com/watch?v='+id;
+ const query=new URLSearchParams(location.search);
+ const aliases=['قصائد قصيدة لطميات لطمية رواديد رادود حسينية حسيني عزاء','ادعيه دعاء مناجاة زيارات زيارة','قران القران الكريم تلاوات تلاوة قارئ مصحف','محاضرات محاضرة دينية دروس درس'];
+ const labels=['قصائد حسينية','أدعية وزيارات','قرآن كريم','محاضرات دينية'];
+ const types=['poems','duas','quran','talks'];
+ const matches=(words,line)=>words.every(w=>line.includes(w));
+ const tokens=q=>normal(q).split(' ').filter(Boolean);
+ const highlight=(node,index)=>[...node.children].forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===index)));
+ function videoSearch(){
+   const field=$('search'),grid=$('videoResults'),metas=$('categories');
+   let active=types.indexOf(query.get('type')),limit=18;
+   const searchable=videos.map(([kind,name,person])=>normal([name,person,labels[kind],aliases[kind],'فيديو فيديوهات ديني دين دينية',kind===2?'سوره الشيخ':'',kind===0?'الملا الحاج':'',kind===3?'الشيخ':''].join(' ')));
+   field.value=(query.get('q')||'').slice(0,120);
+   const options=[-1,2,1,0,3];
+   for(const ix of options){
+     const btn=el(metas,'button',ix===-1?'الكل':labels[ix]);
+     btn.onclick=()=>{active=ix;render();};
+   }
+   function render(more=false){
+     const words=tokens(field.value);
+     const invalid=field.value.trim()&&!words.length;
+     highlight(metas,options.indexOf(active));
+     const found=videos.filter(([kind],i)=>!invalid&&(active<0||active===kind)&&matches(words,searchable[i]));
+     $('matched').textContent=(field.value.trim()?'نتائج البحث':'فيديوهات مختارة')+' · '+arabic(found.length);
+     $('none').hidden=!!found.length;
+     if(!more){grid.replaceChildren();limit=18;}
+     for (const [kind,name,person,id] of found.slice(grid.childElementCount,limit)){
+       const a=external(grid,url(id),'','film');
+       a.setAttribute('aria-label',name+'، '+person+'، مشاهدة على يوتيوب');
+       const cover=el(a,'div','','cover');
+       const image=el(cover,'img');image.alt='';image.loading='lazy';image.referrerPolicy='no-referrer';
+       image.onerror=()=>image.remove();
+       image.src='https://i.ytimg.com/vi/'+id+'/hqdefault.jpg';
+       el(cover,'span','▶','play');
+       const caption=el(a,'div','','caption');
+       el(caption,'small',labels[kind]+' · يوتيوب ↖');
+       el(caption,'strong',name);
+       el(caption,'span',person);
+     }
+     $('nextVideos').hidden=found.length<=limit;
+   }
+   $('nextVideos').onclick=()=>{limit+=18;render(true)};
+   field.oninput=()=>render();
+   render();
+ }
+ function poetry(){
+   const sound=$('sound'),written=$('written'),input=$('song'),box=$('singers'),select=$('collection'),list=$('tracks');
+   const groups=[['أحدث المجالس والإصدارات',-1],...albums.map(([name],id)=>[name,id])];
+   const year=s=>Number(s.match(/14\d{2}/)?.[0])||0;
+   groups[0][0]='جميع الإصدارات والمجالس';
+   const ordered=groups.slice(1).sort((a,b)=>year(b[0])-year(a[0])||a[0].localeCompare(b[0],'ar'));
+   for(const [name,num] of [groups[0],...ordered])el(select,'option',name).value=num;
+   const tracks=ordered.flatMap(([album,num])=>albums[num][2].map(([title,duration,person],i)=>{
+     const page=1+Math.floor(i/20);
+     const link='https://shiamedia.com/cat-'+albums[num][1]+(page>1?'/page-'+page:'')+'#:~:text='+encodeURIComponent(title).replace(/-/g,'%2D');
+     return {title,duration,album,num,link,person:person||artists[0][0],search:normal([title,album,'باسم الكربلائي',person||''].join(' '))};
+   }));
+   const byVideo=videos.map((v,i)=>({title:v[1],person:v[2],album:'يوتيوب',link:url(v[3]),search:normal(v[1]+' '+v[2]),index:i}));
+   const artistWords=artists.map(a=>normal(a[0]));
+   let active=-1,limit=24;
+   function toggle(read){
+     $('texts').hidden=!read;$('listen').hidden=read;
+     sound.setAttribute('aria-pressed',String(!read));written.setAttribute('aria-pressed',String(read));
+   }
+   sound.onclick=()=>{toggle(false);history.replaceState(null,'',location.pathname)};
+   written.onclick=()=>{toggle(true);history.replaceState(null,'',location.pathname+'#texts')};
+   toggle(!!location.hash);
+   const names=['الكل',...artists.map(a=>a[0])];
+   for(const [i,name] of names.entries()){
+     const btn=el(box,'button',name);
+     btn.onclick=()=>{active=i-1;select.value='-1';input.value='';render()};
+   }
+   function render(more=false){
+     const words=tokens(input.value),collection=Number(select.value);
+     const profiles=$('profiles');
+     highlight(box,active+1);
+     $('collection').parentNode.hidden=active>0;
+     let chosen=active<0?artists.map((a,i)=>i).filter(i=>words.length&&matches(words,artistWords[i])):[active];
+     if(active<0&&!words.length)chosen=[0];
+     const results=(active<=0?tracks.filter(t=>(collection<0||t.num===collection)&&matches(words,t.search)):[]);
+     if(collection<0)for(const v of byVideo)if((active<0||v.person===artists[active][0])&&matches(words,v.search))results.push(v);
+     if(!more){
+       profiles.replaceChildren();list.replaceChildren();limit=24;
+       for (const i of chosen){
+         const [name,href]=artists[i];
+         const div=el(profiles,'div','','profile');
+         const desc=el(div,'div');
+         el(desc,'strong',name);
+         el(desc,'small',i===0?arabic(tracks.length)+' تسجيلًا ضمن '+arabic(albums.length)+' إصدارًا ومجلسًا':'مكتبة الرادود على صوت الشيعة');
+         const links=el(div,'div','','links');
+         external(links,href,'صوت الشيعة ↖');
+         if(i===0)external(links,'https://www.youtube.com/@BasimKarbalaei','قناة يوتيوب ↖');
+       }
+     }
+     $('amount').textContent=arabic(results.length)+' نتيجة · استمع عند المصدر';
+     $('unmatched').hidden=!!(results.length||chosen.length);
+     for(const item of results.slice(list.childElementCount,limit)){
+       const a=external(list,item.link,'','track');
+       el(a,'span','▶','pin');
+       const meta=el(a,'div');el(meta,'strong',item.title);
+       el(meta,'small',item.person+' · '+item.album);
+       const go=el(a,'span','','go');
+       if(item.duration)el(go,'bdi',item.duration).dir='ltr';
+       el(go,'span',item.duration?'الاستماع ↖':'يوتيوب ↖');
+       a.title=item.duration?'افتح صفحة التسجيل على صوت الشيعة، ثم اختر '+item.title:'فتح الفيديو على يوتيوب';
+     }
+     $('further').hidden=results.length<=limit;
+   }
+   input.oninput=()=>render();select.onchange=()=>render();$('further').onclick=()=>{limit+=24;render(true)};
+   render();
+ }
+ function available(id){
+   return videos.filter(v=>v[4]===id);
+ }
+ function reset(){
+   $('embedded').replaceChildren();$('embedded').hidden=true;
+   $('recitation').replaceChildren();
+   $('voice').hidden=true;
+ }
+ function setVoice(row){
+   const options=[];
+   if(players[row.id])options.push(['أباذر الحلواجي',...players[row.id]]);
+   if(row.audio)options.push([row.voice,row.audio,row.listen]);
+   for (const [,title,name,id] of available(row.id))options.push([name,null,url(id),id]);
+   if(!options.length)return;
+   $('voice').hidden=false;
+   const picker=$('recitation'),audio=document.querySelector('audio'),screen=$('embedded');
+   for(const [i,[name,src]] of options.entries())el(picker,'option',name+(src?' · صوت':' · يوتيوب')).value=i;
+   picker.onchange=()=>{
+     const [name,src,href,id]=options[+picker.value];
+     audio.onerror=null;audio.pause();
+     if(audio.hasAttribute('src')){audio.removeAttribute('src');audio.load()}
+     screen.replaceChildren();screen.hidden=!!src;audio.hidden=!src;
+     $('speaker').textContent='بصوت '+name;
+     $('provider').href=href;$('provider').textContent=src?'مصدر الصوت ↖':'فتح يوتيوب ↖';
+     $('problem').hidden=true;
+     if(src){
+       audio.setAttribute('aria-label',row.title+' بصوت '+name);
+       audio.onerror=()=>{$('problem').hidden=false;};
+       audio.onplaying=()=>{$('problem').hidden=true;};
+       audio.src=src;
+     }else{
+       const play=el(screen,'button','▶ عرض تلاوة الدعاء من يوتيوب','start');
+       play.onclick=()=>{
+         const frame=document.createElement('iframe');
+         frame.title=row.title+' بصوت '+name;
+         frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
+         frame.referrerPolicy='strict-origin-when-cross-origin';
+         frame.src='https://www.youtube-nocookie.com/embed/'+id+'?playsinline=1&hl=ar&rel=0';
+         screen.replaceChildren(frame);
+       };
+     }
+   };
+   picker.onchange();
+ }
+ if($('search'))videoSearch();
+ if(albums)poetry();
+ return {available,setVoice,reset};
+})();
+</script></body></html>
