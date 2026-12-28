@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>الأدعية | القرآن الكريم</title>
-<meta name="description" content="أدعية أهل البيت ومناجيات الإمام زين العابدين، مع البحث والمفضلة وخيارات القراءة.">
+<meta name="description" content="أدعية أهل البيت ومناجيات الإمام زين العابدين">
 <meta name="theme-color" content="#0c493f">
 <link rel="canonical" href="https://tgg4.cc/qoran/duas/">
 <link rel="manifest" href="/qoran/manifest.webmanifest">
@@ -125,48 +125,60 @@ nav a[aria-current]{color:var(--accent);background:var(--soft)}
 @media(max-width:360px){.tools button{min-width:38px}.shrine{width:60%;left:-13%}.field input::placeholder{font-size:12px}header h1{font-size:23px}}
 .vlink{display:inline-block;font-weight:700;margin:15px 2px 0;color:var(--accent)}
 .vlink+.field,.vlink+#texts .field{margin-top:9px}
-.chips,.modes,.controls,.profile,.track,.links{display:flex;align-items:center;gap:9px}
-.chips{flex-wrap:wrap}
+.chips{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 .chips button{font-size:15px;border-radius:25px;background:var(--paper);border:1px solid var(--line);padding:7px 16px 5px;font-weight:700}
 .chips button[aria-pressed=true],.more,.start{color:var(--paper);background:var(--accent);border-color:var(--accent)}
-.modes{background:var(--paper);border:1px solid var(--line);border-radius:17px;margin-top:18px;padding:6px;gap:4px;text-align:center;color:var(--muted)}
-.modes>*{font-size:17px;font-weight:700;flex:1;white-space:nowrap}
-.modes a{color:var(--accent)}
-.modes button[aria-pressed=true]{background:var(--soft);color:var(--accent)}
-.controls{margin-top:16px;font-weight:700}
 select{font:inherit;font-size:16px;padding:9px 12px;max-width:100%;min-width:0;cursor:pointer;background:var(--paper);color:var(--text);border:1px solid var(--line);border-radius:11px}
-.controls select{flex:1}
+
 .choose{display:flex;align-items:center;gap:8px;margin-bottom:14px;font-size:15px;font-weight:700}
 .choose select{flex:1;min-height:45px}
 #embedded{display:block}
 #embedded iframe{width:100%;min-height:210px;aspect-ratio:16/9;border:none;border-radius:12px;display:block;background:#111}
 .start{display:block;width:100%;padding:12px;min-height:50px;font-weight:700}
-#videoResults,#tracks{display:grid;gap:14px;grid-template-columns:repeat(3,minmax(0,1fr))}
-#tracks{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.profile,.film,.track{background:var(--paper);border-radius:16px;border:1px solid var(--line);overflow:hidden}
-.profile{background:var(--soft);padding:16px 20px;margin-top:16px;justify-content:space-between;flex-wrap:wrap}
-.profile strong,.caption strong,.track strong{display:block;line-height:1.5;font-size:19px}
-.profile small,.track small,.caption span{font-size:14px;color:var(--muted)}
-.links{flex-wrap:wrap}
-.links a{padding:9px 13px 7px;border-radius:10px;color:var(--accent);background:var(--paper);font-size:15px;font-weight:700}
-.track{padding:15px 13px;gap:12px;transition:border-color .18s}
-.track>div{flex:1;min-width:0;overflow-wrap:anywhere}
-.track strong{font-size:17px}
-.go{display:grid;justify-items:end;color:var(--accent);gap:3px;font-size:14px;font-weight:700;flex-shrink:0}
-.go bdi{color:var(--muted);font-size:15px;font-weight:400}
-.pin,.play{display:grid;place-items:center;width:39px;height:39px;font:14px/1 sans-serif;border-radius:50%;padding-left:2px;background:var(--soft);color:var(--accent);flex-shrink:0}
-.cover{aspect-ratio:16/9;position:relative;background:var(--deep) url(/qoran/edition/tiles.svg)}
-.cover img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover}
-.cover .play{position:absolute;inset:auto auto 10px 10px;background:#091615dd;color:white;border:1px solid #ffffff75}
-.caption{padding:12px 16px 15px}
-.caption small{display:block;font-size:14px;color:var(--accent);font-weight:700}
-.caption strong{margin:5px 0 3px}
+
+#videoResults{display:grid;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr))}
+button.film{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;width:100%;min-width:0;overflow:hidden;background:var(--paper);border-radius:17px;border:1px solid var(--line);gap:0;padding:0;text-align:start;transition:box-shadow .2s,border-color .2s}
+.cover{width:100%;aspect-ratio:16/9;position:relative;background:var(--deep) url(/qoran/edition/tiles.svg);overflow:hidden}
+.cover img{display:block;position:absolute;inset:0;object-fit:cover;width:100%;height:100%}
+.cover .play{position:absolute;inset:auto auto 11px 11px;display:grid;place-items:center;width:39px;height:39px;font:14px/1 sans-serif;border-radius:50%;padding-left:2px;background:#091615df;color:white;border:1px solid #ffffff85}
+.caption{padding:13px 16px 16px;display:flex;flex-direction:column;min-width:0;text-align:right;overflow-wrap:anywhere}
+.caption strong{display:block;margin:3px 0;font-size:19px;line-height:1.45}
+.caption span{font-size:15px;color:var(--muted);line-height:1.45}
+.caption small{font-size:13px;color:var(--accent);font-weight:700}
+.poems .caption small{order:2;font:600 12px/1.5 system-ui,sans-serif;margin-top:7px;direction:ltr}
+.poems .caption strong{margin-top:0}
 .more{min-width:155px;padding:11px 22px 9px;font-weight:700;margin:20px auto 4px;display:block}
-#none,#unmatched{padding:35px 8px;text-align:center;font-size:18px}
-@media(hover:hover){.track:hover,.film:hover,.chips button:hover{border-color:var(--accent)}.links a:hover,.modes a:hover,.vlink:hover{text-decoration:underline}}
-@media(max-width:850px){#videoResults{grid-template-columns:repeat(2,minmax(0,1fr))}#tracks{grid-template-columns:1fr}.chips{gap:6px}.chips button{font-size:14px;min-height:39px;padding:7px 12px 5px}.modes>*{font-size:15px}.profile{padding:13px}.controls{font-size:14px}.track{padding:12px;gap:10px}}
-@media(max-width:610px){.choose{display:block}.choose select{display:block;width:100%;margin-top:6px}#videoResults{grid-template-columns:1fr;gap:10px}.film{display:flex;align-items:center}.cover{width:39%;align-self:stretch;flex-shrink:0;min-height:105px;aspect-ratio:auto}.caption{padding:12px}.caption strong{font-size:17px}.caption small,.caption span{font-size:13px}.cover .play{height:30px;width:30px;font-size:12px;inset:auto auto 6px 6px}.modes>*{font-size:14px}.chips button{font-size:13px;padding:7px 9px 5px}.links a{font-size:14px}.profile strong{font-size:18px}.track small{font-size:13px}.pin{width:32px;height:32px}.track strong{font-size:16px}.go{font-size:13px}.modes{margin-top:13px}.controls{align-items:stretch;flex-direction:column;gap:4px}}
-@media(max-width:385px){.modes>*{font-size:12px}.modes{gap:2px;padding:4px}.modes button{padding:6px 2px}.track{gap:7px;padding:10px}.caption{padding:9px}.caption strong{font-size:15px}}
+#none{padding:35px 8px;text-align:center;font-size:18px}
+#resetVideos,#references button{font-size:15px;font-weight:700;color:var(--accent);padding:8px 14px;background:var(--soft)}
+#resetVideos{margin-top:12px}
+#references{border:1px solid var(--line);border-radius:16px;margin:20px 0;padding:15px 17px;background:var(--paper)}
+#references summary{cursor:pointer;font-weight:700;color:var(--accent)}
+#referenceList>div{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+#referenceList>div:first-child{margin-top:12px}
+#references button{flex-shrink:0}
+@media(hover:hover){button.film:hover,.chips button:hover{border-color:var(--accent)}button.film:hover{box-shadow:0 6px 16px #260b1410}.vlink:hover{text-decoration:underline}}
+@media(max-width:850px){
+ #videoResults{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .chips{gap:6px}.chips button{font-size:14px;min-height:40px;padding:7px 12px 5px}
+}
+@media(max-width:610px){
+ .choose{display:block}.choose select{display:block;width:100%;margin-top:6px}
+ #videoResults{grid-template-columns:1fr;gap:11px}
+ button.film{flex-direction:row;align-items:center;border-radius:15px}
+ .cover{width:42%;align-self:stretch;flex-shrink:0;min-height:103px;aspect-ratio:auto}
+ .caption{flex:1;padding:12px 13px}
+ .caption strong{font-size:17px}.caption small,.caption span{font-size:13px}
+ .cover .play{height:30px;width:30px;font-size:12px;inset:auto auto 6px 6px}
+ .chips{gap:5px}.chips button{font-size:14px;padding:7px 10px 5px}
+ .poems .chips{display:grid;grid-template-columns:auto 1fr 1fr 1fr}
+ .poems .chips button{font-size:clamp(12px,3.35vw,14px);padding-inline:4px;white-space:nowrap}
+ .poems .chips button:first-child{padding-inline:10px}
+ .poems .caption small{font-size:11px}
+}
+@media(max-width:370px){
+ .caption{padding:9px}.caption strong{font-size:16px}
+ .poems .chips{grid-template-columns:repeat(2,1fr)}
+}
 
 /* The mini player lives outside the result grid so filtering never reloads it. */
 #mini{
@@ -189,26 +201,21 @@ select{font:inherit;font-size:16px;padding:9px 12px;max-width:100%;min-width:0;c
 .miniBar svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 #closeMini,.miniBar button:hover{background:var(--soft)}
 #miniMedia{width:100%;aspect-ratio:16/9;min-height:200px;background:var(--deep);overflow:hidden}
-#miniMedia iframe,#miniMedia img,#miniMedia a{display:block;width:100%;height:100%;border:none;object-fit:cover}
+#miniMedia iframe{display:block;width:100%;height:100%;border:none;object-fit:cover}
 
 .miniBottom{padding:0 13px;justify-content:space-between;gap:5px}
 .miniBottom button{font-size:14px;font-weight:700;color:var(--accent);padding:10px 0;white-space:nowrap}
 .miniBottom button:hover{text-decoration:underline}
 
-:root.playing body{padding-bottom:calc(var(--bottom) + 338px)}
-:root.playing{scroll-padding-bottom:calc(var(--bottom) + 322px)}
-button.film,button.track{display:block;width:100%;min-width:0;text-align:start;padding:0;font-weight:400}
-button.track{display:flex;justify-content:normal;padding:15px 13px}
-.film[aria-current=true],.track[aria-current=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+:root.playing body{padding-bottom:calc(var(--bottom) + 432px)}
+:root.playing{scroll-padding-bottom:calc(var(--bottom) + 414px)}
+.film[aria-current=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
 .film[aria-current=true] .play{background:var(--accent);color:var(--paper)}
-@media(max-width:850px){button.track{padding:12px}}
 @media(max-width:610px){
  #mini{--inset:7px;width:min(358px,calc(100vw - 14px));border-radius:15px}
  #moveMini{display:none}
  #mini.wide{width:calc(100vw - 12px);min-width:0;bottom:50%;transform:translate(-50%,50%);max-height:94dvh}
  #mini.wide #miniMedia{height:min(52dvh,440px);aspect-ratio:auto;background:#000}
- #mini.wide #miniMedia img{object-fit:contain}
- button.film{display:flex;justify-content:start}
  .miniBar{padding-block:4px}
  .miniInfo strong{font-size:15px}
  .miniBottom button{padding:8px 0}
@@ -219,32 +226,39 @@ button.track{display:flex;justify-content:normal;padding:15px 13px}
  .miniBar{padding-block:2px}
  .miniBottom button{padding:5px 0}
 }
-#miniMedia video{display:block;width:100%;height:100%;background:#000;object-fit:contain}
 #miniMedia.details,#mini.wide #miniMedia.details{
  background:var(--soft);color:var(--text);padding:16px;display:grid;gap:10px;
  justify-items:center;align-content:center;min-height:0;height:auto;aspect-ratio:auto;text-align:center
 }
-#miniMedia.details img{width:100%;aspect-ratio:16/9;max-height:28dvh;object-fit:cover;border-radius:10px}
 #miniMedia.details small{color:var(--muted);font-size:14px}
-#miniMedia.details strong{font-size:17px;max-width:100%;overflow-wrap:anywhere}
 #miniMedia.details audio{margin:0;width:100%}
-#miniMedia.details button{min-height:42px;padding:8px 17px;border-radius:25px;color:var(--paper);background:var(--accent);font-size:15px;font-weight:700}
 #miniState{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #miniSource{flex-shrink:0}
 #switchMini{flex:none;padding:5px 12px;border-radius:20px;background:var(--soft);font-size:13px}
 #miniMedia.details audio{min-width:0;max-width:100%}
 #miniMedia.details:has(audio){grid-template-columns:minmax(0,1fr)}
-@media(max-width:340px){.miniBottom:has(#switchMini:not([hidden])) #miniState{display:none}}
-#miniSource:hover,.copyBtn:hover{text-decoration:underline}
-.links .copyBtn{background:var(--paper);color:var(--accent);font-size:14px;font-weight:700;padding:8px 13px}
+
+#miniSource:hover{text-decoration:underline}
 #voice #provider{font-size:14px;font-weight:700;color:var(--accent);padding:0 3px;min-height:34px}
 :root.playing #message:not(:empty){bottom:auto;top:14px}
-button.film{align-self:stretch}
-button.film .caption{display:block;text-align:right}
-button.film .cover{display:block}
-@media(max-width:610px){button.film .cover{width:39%;align-self:stretch}button.film .caption{flex:1;min-width:0}}
-@media(max-width:385px){button.track{gap:7px;padding:10px}}
-button.track .trackInfo{flex:1;min-width:0;overflow-wrap:anywhere}
+
+#queue{display:flex;align-items:center;gap:1px}
+#queue button{padding:0;border-radius:50%;min-width:36px;min-height:38px}
+#queue button:hover{background:var(--soft)}
+#queue svg{stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.9;height:19px;width:19px}
+.miniBottom{padding:3px 9px;flex-wrap:wrap;column-gap:3px;row-gap:0}
+#miniState{font-size:12px;font-weight:700;flex-shrink:0}
+#miniSource{font-size:13px}
+#switchMini{padding-inline:8px}
+.playError{padding:8px 11px;background:var(--soft);font-size:14px;display:flex;align-items:center;gap:8px}
+#retryMini{font-weight:700;flex-shrink:0;color:var(--accent);font-size:14px;background:var(--paper)}
+@media(max-width:370px){
+ .miniBottom:has(#switchMini:not([hidden])) #queue{order:4;justify-content:center;width:100%}
+}
+@media(max-height:440px){
+ #mini,#mini.wide{width:min(96vw,calc((100dvh - 105px) * 1.7778));min-width:min(96vw,350px)}
+ #mini.wide #miniMedia{height:auto;aspect-ratio:16/9}
+}
 </style>
 </head>
 <body>
@@ -317,7 +331,7 @@ button.track .trackInfo{flex:1;min-width:0;overflow-wrap:anywhere}
 </article>
 <div class="after"><a href="#name" id="top">العودة إلى البداية ↑</a><a href="/qoran/duas/" id="all">كلّ الأدعية</a></div>
 </section>
-<noscript>فعّل جافاسكربت لعرض النصوص.</noscript>
+<noscript>فعّل جافاسكربت لعرض المحتوى.</noscript>
 <div class="credits"><p>تطوير النسخة · أبوالحسن عبدالهادي © ٢٠٢٦</p><p><a href="/qoran/edition/LICENSE-duas.txt">ترخيص نصوص الأدعية</a> · <bdi>KazTronics</bdi></p></div>
 </main>
 <section id="mini" aria-label="مشغّل الفيديو المصغّر" hidden>
@@ -337,9 +351,20 @@ button.track .trackInfo{flex:1;min-width:0;overflow-wrap:anywhere}
     </button>
   </div>
   <div id="miniMedia"></div>
-  <input type="file" id="miniFile" accept="audio/*,video/*" aria-label="اختيار تسجيل من الجهاز" hidden>
+  <div class="playError" id="playError" hidden>
+    <span id="errorText" role="status"></span>
+    <button id="retryMini" type="button">إعادة المحاولة</button>
+  </div>
   <div class="miniBottom">
     <span id="miniState"></span>
+    <div id="queue" hidden>
+      <button id="prevMini" type="button" aria-label="الفيديو السابق" title="الفيديو السابق">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v14M6 5l10 7L6 19z"/></svg>
+      </button>
+      <button id="nextMini" type="button" aria-label="الفيديو التالي" title="الفيديو التالي">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14M18 5 8 12l10 7z"/></svg>
+      </button>
+    </div>
     <button id="switchMini" type="button" hidden>صوت فقط</button>
     <button id="miniSource" type="button">نسخ رابط المصدر</button>
   </div>
@@ -352,15 +377,15 @@ button.track .trackInfo{flex:1;min-width:0;overflow-wrap:anywhere}
 <script>'use strict';
 const mediaLibrary = (() => {
  const $=id=>document.getElementById(id);
- const {albums,artists,players,videos,streams={}}=JSON.parse($('media').textContent);
+ const {poetry=false,players,videos,streams={},references=[]}=JSON.parse($('media').textContent);
  const el=(node,tag,label='',cls='')=>{
    const out=document.createElement(tag);out.textContent=label;
    if(cls)out.className=cls;
    node.append(out);return out;
  };
- const shell=$('mini'),screen=$('miniMedia'),file=$('miniFile'),sizeButton=$('resizeMini');
+ const shell=$('mini'),screen=$('miniMedia'),sizeButton=$('resizeMini');
  const modeButton=$('switchMini');
- let selected=null,origin=null,blobURL='',copyToken=0,activeMedia=null;
+ let selected=null,origin=null,copyToken=0,activeMedia=null;
  function copyBtn(btn,link,label){
    btn.textContent=label;
    btn.onclick=async()=>{
@@ -380,6 +405,8 @@ const mediaLibrary = (() => {
    sizeButton.setAttribute('aria-label',sizeButton.title);
  }
  function clearMedia(){
+   $('playError').hidden=true;
+   if(yt){yt.destroy?.();yt=null}
    if(activeMedia){
      activeMedia.onerror=null;
      activeMedia.pause();
@@ -391,14 +418,11 @@ const mediaLibrary = (() => {
    modeButton.hidden=true;
    modeButton.onclick=null;
    screen.className='';
-   file.value='';
-   if(blobURL)URL.revokeObjectURL(blobURL);
-   blobURL='';
  }
  function dismiss(returnFocus=true){
    if(!selected)return;
    const ref=origin;
-   selected=null;origin=null;
+   selected=null;origin=null;playingList=[];
    shell.hidden=true;
    document.documentElement.classList.remove('playing');
    shell.classList.remove('east');
@@ -406,24 +430,58 @@ const mediaLibrary = (() => {
    ref?.removeAttribute('aria-current');
    if(returnFocus&&ref?.isConnected)ref.focus({preventScroll:true});
  }
- function details(entry){
-   screen.className='details';
-   if(entry.id){
-     const cover=el(screen,'img');cover.alt='';
-     cover.src='https://i.ytimg.com/vi/'+entry.id+'/hqdefault.jpg';
-     cover.onerror=()=>cover.remove();
+ // The queue is a snapshot of the filtered results at the moment of selection.
+ // A subsequent search must not reload the active frame.
+ let playingList=[],apiReady=null,yt=null;
+ function observe(frame){
+   if(!apiReady){
+     apiReady=new Promise(resolve=>{
+       if(globalThis.YT?.Player){resolve(globalThis.YT);return}
+       const script=document.createElement('script');
+       script.async=true;script.src='https://www.youtube.com/iframe_api';
+       globalThis.onYouTubeIframeAPIReady=()=>resolve(globalThis.YT);
+       script.onerror=()=>resolve(null);
+       document.head.append(script);
+     });
    }
-   el(screen,'strong',entry.title);
-   if(entry.album)el(screen,'span',entry.album);
-   el(screen,'small','التسجيل غير متاح للبث هنا. يمكنك تشغيل نسختك من الجهاز.');
-   const local=el(screen,'button','تشغيل ملف من جهازي');
-   local.onclick=()=>file.click();
+   apiReady.then(api=>{
+     if(!api?.Player||screen.firstElementChild!==frame)return;
+     // The official frame itself also works if the optional event API is blocked.
+     yt=new api.Player(frame,{events:{
+       onError:e=>{
+         if(screen.firstElementChild!==frame)return;
+         const reasons={
+           100:'الفيديو غير متاح حاليًا.',
+           101:'صاحب الفيديو لا يسمح بعرضه داخل المواقع.',
+           150:'صاحب الفيديو لا يسمح بعرضه داخل المواقع.',
+           153:'تعذّر التحقّق من مصدر طلب التشغيل.'
+         };
+         $('errorText').textContent=reasons[e.data]||'تعذّر تشغيل الفيديو. تحقّق من الاتصال أو اختر فيديو آخر.';
+         $('playError').hidden=false;
+       },
+       onStateChange:e=>{
+         if(screen.firstElementChild===frame&&e.data===1)$('playError').hidden=true;
+       }
+     }});
+   }).catch(()=>{ /* retain native playback even without the event API */ });
  }
- function launch(entry,button){
-   const repeat=selected?.source===entry.source && selected?.duration===entry.duration;
+ function jump(delta){
+   if(!selected||playingList.length<2)return;
+   const pos=playingList.findIndex(v=>v.id===selected.id);
+   const next=playingList[(pos+delta+playingList.length)%playingList.length];
+   const button=Array.from($('videoResults').children).find(b=>b.getAttribute('data-film')===next.id);
+   launch(next,button,playingList);
+ }
+ $('prevMini').onclick=()=>jump(-1);
+ $('nextMini').onclick=()=>jump(1);
+ $('retryMini').onclick=()=>{if(selected)showVideo(selected)};
+ function launch(entry,button,list=[]){
+   const repeat=selected?.id===entry.id;
+   playingList=list;
+   $('queue').hidden=list.length<2;
    origin?.removeAttribute('aria-current');
    origin=button;
-   origin.setAttribute('aria-current','true');
+   origin?.setAttribute('aria-current','true');
    if(repeat){wide(false);return}
    selected=entry;
    $('miniName').textContent=entry.title;
@@ -432,19 +490,13 @@ const mediaLibrary = (() => {
    shell.hidden=false;shell.scrollTop=0;
    document.documentElement.classList.add('playing');
    wide(false);
-   if(entry.kind===0){
-     clearMedia();
-     $('miniState').textContent=entry.duration?'صوت الشيعة · '+entry.duration:'معاينة · يوتيوب';
-     copyBtn($('miniSource'),entry.source,'نسخ رابط المصدر');
-     details(entry);
-     return;
-   }
    showVideo(entry);
  }
  function showVideo(entry){
    clearMedia();
-   $('miniState').textContent='يوتيوب';
-   copyBtn($('miniSource'),entry.source,'نسخ رابط المصدر');
+   $('miniState').textContent='YouTube';
+   const link=location.origin+'/qoran/'+(entry.kind===0?'poems':'videos')+'/?v='+entry.id;
+   copyBtn($('miniSource'),link,'نسخ رابط الفيديو');
    if(streams[entry.id]){
      modeButton.hidden=false;
      modeButton.textContent='صوت فقط';
@@ -455,8 +507,10 @@ const mediaLibrary = (() => {
    iframe.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
    iframe.allowFullscreen=true;
    iframe.referrerPolicy='strict-origin-when-cross-origin';
-   iframe.src='https://www.youtube-nocookie.com/embed/'+entry.id+'?playsinline=1&hl=ar&rel=0&autoplay=1';
+   const params=new URLSearchParams({playsinline:'1',hl:'ar',rel:'0',controls:'1',autoplay:'1',enablejsapi:'1',origin:location.origin});
+   iframe.src='https://www.youtube-nocookie.com/embed/'+entry.id+'?'+params;
    screen.replaceChildren(iframe);
+   observe(iframe);
  }
  function showAudio(entry){
    clearMedia();
@@ -484,33 +538,16 @@ const mediaLibrary = (() => {
    };
    play();
  }
- function connect(button,entry){
-   const action=entry.kind===0?'التفاصيل':'التشغيل في نافذة مصغّرة';
+ function connect(button,entry,list=[]){
    button.type='button';
+   button.setAttribute('data-film',entry.id);
    button.setAttribute('aria-controls','mini');
-   button.setAttribute('aria-label',entry.title+'، '+entry.person+'، '+action+(entry.duration?'، '+entry.duration:''));
-   if(selected&&selected.source===entry.source&&selected.duration===entry.duration){
+   button.setAttribute('aria-label',entry.title+'، '+entry.person+'، التشغيل في نافذة مصغّرة');
+   if(selected?.id===entry.id){
      button.setAttribute('aria-current','true');origin=button;
    }
-   button.onclick=()=>launch(entry,button);
+   button.onclick=()=>launch(entry,button,list);
  }
- file.onchange=()=>{
-   const chosen=file.files?.[0];
-   if(!selected||!chosen)return;
-   const isVideo=chosen.type.startsWith('video/');
-   if(!isVideo&&!chosen.type.startsWith('audio/')){$('miniState').textContent='اختر ملف صوت أو فيديو';return}
-   clearMedia();
-   const player=activeMedia=document.createElement(isVideo?'video':'audio');
-   player.controls=true;player.playsInline=true;player.dir='ltr';
-   blobURL=URL.createObjectURL(chosen);
-   player.src=blobURL;
-   player.setAttribute('aria-label',chosen.name);
-   $('miniState').textContent='من جهازك · '+chosen.name;
-   player.onerror=()=>{if(!player.isConnected)return;clearMedia();details(selected);$('miniState').textContent='تعذّر تشغيل الملف'};
-   if(!isVideo)screen.className='details';
-   screen.replaceChildren(player);
-   player.play().catch(()=>{});
- };
  $('closeMini').onclick=()=>dismiss();
  $('moveMini').onclick=()=>shell.classList.toggle('east');
  sizeButton.onclick=()=>wide(!shell.classList.contains('wide'));
@@ -526,120 +563,76 @@ const mediaLibrary = (() => {
     .replace(/اب[اوي]?\s*ذر/g,'اباذر').replace(/الحلواچي/g,'الحلواجي').replace(/عبد الباسط/g,'عبدالباسط').replace(/عبد الصمد/g,'عبدالصمد');
  const url=id=>'https://www.youtube.com/watch?v='+id;
  const query=new URLSearchParams(location.search);
- const aliases=['قصائد قصيدة لطميات لطمية رواديد رادود حسينية حسيني عزاء','ادعيه دعاء مناجاة زيارات زيارة','قران القران الكريم تلاوات تلاوة قارئ مصحف','محاضرات محاضرة دينية دروس درس'];
+ const aliases=['قصائد قصيدة حسينية حسيني عزاء','ادعيه دعاء مناجاة زيارات زيارة','قران القران الكريم تلاوات تلاوة قارئ مصحف','محاضرات محاضرة دينية دروس درس'];
  const labels=['قصائد حسينية','أدعية وزيارات','قرآن كريم','محاضرات دينية'];
- const types=['poems','duas','quran','talks'];
  const matches=(words,line)=>words.every(w=>line.includes(w));
  const tokens=q=>normal(q).split(' ').filter(Boolean);
  const highlight=(node,index)=>[...node.children].forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===index)));
  function videoSearch(){
    const field=$('search'),grid=$('videoResults'),metas=$('categories');
-   let active=types.indexOf(query.get('type')),limit=18;
-   const searchable=videos.map(([kind,name,person])=>normal([name,person,labels[kind],aliases[kind],'فيديو فيديوهات ديني دين دينية',kind===2?'سوره الشيخ':'',kind===0?'الملا الحاج':'',kind===3?'الشيخ':''].join(' ')));
+   const series=title=>title.startsWith('المنصة الحسينية')?1:title.startsWith('منصة الأربعين')?2:0;
+   const headings=poetry?['قصائد مختارة','المنصة الحسينية','منصة الأربعين']:labels;
+   const types=poetry?['selections','platform','arbaeen']:['poems','duas','quran','talks'];
+   const options=poetry?[-1,0,1,2]:[-1,2,1,0,3];
+   const pageSize=18;
+   const requested=query.get('v');
+   const entries=videos.map(([kind,title,person,id])=>({
+     kind,title,person,id,category:poetry?series(title):kind,
+     search:normal([title,person,labels[kind],aliases[kind],'فيديو فيديوهات ديني دين دينية',kind===2?'سوره الشيخ':'',kind===0?'الشاعر شعر مراثي رثاء الامام الحسين كربلاء':''].join(' '))
+   }));
+   const feature=entries.find(v=>v.id===requested);
+   if(feature)entries.unshift(entries.splice(entries.indexOf(feature),1)[0]);
+   let active=types.indexOf(query.get('type')),limit=pageSize;
    field.value=(query.get('q')||'').slice(0,120);
-   const options=[-1,2,1,0,3];
    for(const ix of options){
-     const btn=el(metas,'button',ix===-1?'الكل':labels[ix]);
-     btn.onclick=()=>{active=ix;render();};
+     const btn=el(metas,'button',ix===-1?'الكل':headings[ix]);
+     btn.type='button';btn.onclick=()=>{active=ix;render()};
+   }
+   function links(words){
+     const holder=$('references'),box=$('referenceList');
+     if(!holder)return;
+     // Source-only references stay out of the player queue and out of the poetry gallery.
+     holder.hidden=true;holder.open=false;box.replaceChildren();
+     if(active!==-1||!words.length)return;
+     for(const [,title,name,id] of references){
+       if(!matches(words,normal(title+' '+name+' الرادود الملا لطميات لطمية')))continue;
+       const row=el(box,'div');
+       el(row,'span',title+' · '+name);
+       const b=el(row,'button');b.type='button';
+       b.setAttribute('aria-label','نسخ رابط '+title+' · '+name);
+       copyBtn(b,url(id),'نسخ الرابط');
+     }
+     holder.hidden=!box.childElementCount;
    }
    function render(more=false){
      const words=tokens(field.value);
      const invalid=field.value.trim()&&!words.length;
      highlight(metas,options.indexOf(active));
-     const found=videos.filter(([kind],i)=>!invalid&&(active<0||active===kind)&&matches(words,searchable[i]));
+     const found=entries.filter(v=>!invalid&&(active<0||active===v.category)&&matches(words,v.search));
      $('matched').textContent=(field.value.trim()?'نتائج البحث':'فيديوهات مختارة')+' · '+arabic(found.length);
      $('none').hidden=!!found.length;
-     if(!more){grid.replaceChildren();limit=18;}
-     for (const [kind,name,person,id] of found.slice(grid.childElementCount,limit)){
+     if(!more){grid.replaceChildren();limit=pageSize;links(words)}
+     for(const entry of found.slice(grid.childElementCount,limit)){
+       const {category,title,person,id}=entry;
        const a=el(grid,'button','','film');
-       connect(a,{id,kind,title:name,person,source:url(id)});
+       connect(a,entry,found);
        const cover=el(a,'span','','cover');
-       const image=el(cover,'img');image.alt='';image.loading='lazy';image.referrerPolicy='no-referrer';
+       const image=el(cover,'img');image.alt='';
+       image.loading=grid.childElementCount<=3?'eager':'lazy';image.decoding='async';
+       image.referrerPolicy='no-referrer';
        image.onerror=()=>image.remove();
        image.src='https://i.ytimg.com/vi/'+id+'/hqdefault.jpg';
-       el(cover,'span',kind===0?'ⓘ':'▶','play');
+       const play=el(cover,'span','▶','play');play.setAttribute('aria-hidden','true');
        const caption=el(a,'span','','caption');
-       el(caption,'small',labels[kind]+(kind===0?' · معاينة':' · يوتيوب'));
-       el(caption,'strong',name);
+       el(caption,'small',poetry?'YouTube':headings[category]+' · YouTube');
+       el(caption,'strong',title);
        el(caption,'span',person);
      }
      $('nextVideos').hidden=found.length<=limit;
    }
-   $('nextVideos').onclick=()=>{limit+=18;render(true)};
+   $('nextVideos').onclick=()=>{limit+=pageSize;render(true)};
+   $('resetVideos').onclick=()=>{active=-1;field.value='';render();field.focus()};
    field.oninput=()=>render();
-   render();
- }
- function poetry(){
-   const sound=$('sound'),written=$('written'),input=$('song'),box=$('singers'),select=$('collection'),list=$('tracks');
-   const groups=[['أحدث المجالس والإصدارات',-1],...albums.map(([name],id)=>[name,id])];
-   const year=s=>Number(s.match(/14\d{2}/)?.[0])||0;
-   groups[0][0]='جميع الإصدارات والمجالس';
-   const ordered=groups.slice(1).sort((a,b)=>year(b[0])-year(a[0])||a[0].localeCompare(b[0],'ar'));
-   for(const [name,num] of [groups[0],...ordered])el(select,'option',name).value=num;
-   const tracks=ordered.flatMap(([album,num])=>albums[num][2].map(([title,duration,person],i)=>{
-     const page=1+Math.floor(i/20);
-     const link='https://shiamedia.com/cat-'+albums[num][1]+(page>1?'/page-'+page:'')+'#:~:text='+encodeURIComponent(title).replace(/-/g,'%2D');
-     return {title,titleKey:normal(title),duration,album,num,link,person:person||artists[0][0],search:normal([title,album,'باسم الكربلائي',person||''].join(' '))};
-   }));
-   const byVideo=videos.map((v,i)=>({title:v[1],titleKey:normal(v[1]),person:v[2],album:'يوتيوب',link:url(v[3]),search:normal(v[1]+' '+v[2]),index:i}));
-   const artistWords=artists.map(a=>normal(a[0]));
-   let active=-1,limit=24;
-   function toggle(read){
-     dismiss(false);
-     $('texts').hidden=!read;$('listen').hidden=read;
-     sound.setAttribute('aria-pressed',String(!read));written.setAttribute('aria-pressed',String(read));
-   }
-   sound.onclick=()=>{toggle(false);history.replaceState(null,'',location.pathname)};
-   written.onclick=()=>{toggle(true);history.replaceState(null,'',location.pathname+'#texts')};
-   toggle(!!location.hash);
-   const names=['الكل',...artists.map(a=>a[0])];
-   for(const [i,name] of names.entries()){
-     const btn=el(box,'button',name);
-     btn.onclick=()=>{active=i-1;select.value='-1';input.value='';render()};
-   }
-   function render(more=false){
-     const words=tokens(input.value),collection=Number(select.value);
-     const profiles=$('profiles');
-     highlight(box,active+1);
-     $('collection').parentNode.hidden=active>0;
-     let chosen=active<0?artists.map((a,i)=>i).filter(i=>words.length&&matches(words,artistWords[i])):[active];
-     if(active<0&&!words.length)chosen=[0];
-     const results=(active<=0?tracks.filter(t=>(collection<0||t.num===collection)&&matches(words,t.search)):[]);
-     if(collection<0)for(const v of byVideo)if((active<0||v.person===artists[active][0])&&matches(words,v.search))results.push(v);
-     if(words.length){
-       const phrase=words.join(' ');
-       const rank=t=>t.titleKey===phrase?0:t.titleKey.startsWith(phrase)?1:matches(words,t.titleKey)?2:3;
-       results.sort((a,b)=>rank(a)-rank(b));
-     }
-     if(!more){
-       profiles.replaceChildren();list.replaceChildren();limit=24;
-       for (const i of chosen){
-         const [name,href]=artists[i];
-         const div=el(profiles,'div','','profile');
-         const desc=el(div,'div');
-         el(desc,'strong',name);
-         el(desc,'small',i===0?arabic(tracks.length)+' تسجيلًا ضمن '+arabic(albums.length)+' إصدارًا ومجلسًا':'مكتبة الرادود على صوت الشيعة');
-         const links=el(div,'div','','links');
-         copyBtn(el(links,'button','','copyBtn'),href,'نسخ رابط صوت الشيعة');
-         if(i===0)copyBtn(el(links,'button','','copyBtn'),'https://www.youtube.com/@BasimKarbalaei','نسخ رابط القناة');
-       }
-     }
-     $('amount').textContent=arabic(results.length)+' نتيجة · فهرس التسجيلات';
-     $('unmatched').hidden=!!(results.length||chosen.length);
-     for(const item of results.slice(list.childElementCount,limit)){
-       const a=el(list,'button','','track');
-       connect(a,{...item,source:item.link,kind:0,id:item.duration?null:videos[item.index][3]});
-       el(a,'span','ⓘ','pin');
-       const meta=el(a,'span','','trackInfo');el(meta,'strong',item.title);
-       el(meta,'small',item.person+(item.duration?' · '+item.album:''));
-       const go=el(a,'span','','go');
-       if(item.duration)el(go,'bdi',item.duration).dir='ltr';
-       el(go,'span',item.duration?'التفاصيل':'معاينة');
-       a.title='تفاصيل التسجيل';
-     }
-     $('further').hidden=results.length<=limit;
-   }
-   input.oninput=()=>render();select.onchange=()=>render();$('further').onclick=()=>{limit+=24;render(true)};
    render();
  }
  function available(id){
@@ -647,6 +640,7 @@ const mediaLibrary = (() => {
  }
  function reset(){
    dismiss(false);
+   if(poetry)return;
    $('embedded').replaceChildren();$('embedded').hidden=true;
    $('recitation').replaceChildren();
    $('voice').hidden=true;
@@ -690,7 +684,6 @@ const mediaLibrary = (() => {
    picker.onchange();
  }
  if($('search'))videoSearch();
- if(albums)poetry();
  return {available,setVoice,reset};
 })();
 </script>
@@ -818,12 +811,17 @@ const mediaLibrary = (() => {
     });
   }
   function route(){
-    if(poetry&&location.hash==='#texts'){$('texts').hidden=false;$('listen').hidden=true;}
+    if(poetry){
+      // Keep old reading links and bookmarks reachable without adding a second library to the gallery.
+      const textMode=location.hash==='#texts';
+      $('texts').hidden=!textMode;
+      $('gallery').hidden=textMode;
+    }
     const row=items.find(r=>'#'+r.id===location.hash);
     const last=current;
     if(last===row && row)return;
     current=row;
-    if(audio.hasAttribute('src')){
+    if(audio?.hasAttribute('src')){
       audio.onerror=null;audio.pause();audio.removeAttribute('src');audio.load();
     }
     mediaLibrary.reset();
@@ -855,7 +853,7 @@ const mediaLibrary = (() => {
   $('back').onclick=$('all').onclick=e=>{
     e.preventDefault();
     if(current && returnTo===current.id){history.back();return;}
-    history.replaceState(null,'',location.pathname+location.search);
+    history.replaceState(null,'',location.pathname+location.search+(poetry?'#texts':''));
     route();
   };
   $('share').onclick=async()=>{
@@ -873,7 +871,7 @@ const mediaLibrary = (() => {
       if(current)mark($('keep'),current,favorites().has(current.id));else render();
     }
   });
-  addEventListener('pagehide',()=>audio.pause());
+  addEventListener('pagehide',()=>audio?.pause());
   route();
   if('serviceWorker' in navigator)navigator.serviceWorker.register('/qoran/sw.js',{scope:'/qoran/'}).catch(()=>{});
 })();
