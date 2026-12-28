@@ -1,8 +1,0 @@
-Open Tarteel, independent static web edition.
-تعديل وتطوير هذه النسخة: ابوالحسن عبدالهادي © 2026 (التعديلات فقط).
-Upstream: https://github.com/adelpro/open-tarteel
-Source revision: 27d7123dddb8a08e0d8d6bd6d4d71fcc08591da2
-Original copyright: adelpro (2026), MIT License — see LICENSE.txt.
-Quran audio is streamed from MP3Quran and ITQAN, not included in this repository. Audio and data rights remain with the respective providers and reciters.
-Font: Tajawal, SIL Open Font License; see fonts/OFL.txt.
-Static adaptation only: separate local storage, no server-side feedback or shared rankings.

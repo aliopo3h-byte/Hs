@@ -1,4 +1,7 @@
 User-Agent: *
-Allow: /qoran/
+Allow: /
+Disallow: /api/
+Disallow: /private/
 
+Host: https://tgg4.cc/qoran
 Sitemap: https://tgg4.cc/qoran/sitemap.xml
