@@ -167,6 +167,80 @@ select{font:inherit;font-size:16px;padding:9px 12px;max-width:100%;min-width:0;c
 @media(max-width:850px){#videoResults{grid-template-columns:repeat(2,minmax(0,1fr))}#tracks{grid-template-columns:1fr}.chips{gap:6px}.chips button{font-size:14px;min-height:39px;padding:7px 12px 5px}.modes>*{font-size:15px}.profile{padding:13px}.controls{font-size:14px}.track{padding:12px;gap:10px}}
 @media(max-width:610px){.choose{display:block}.choose select{display:block;width:100%;margin-top:6px}#videoResults{grid-template-columns:1fr;gap:10px}.film{display:flex;align-items:center}.cover{width:39%;align-self:stretch;flex-shrink:0;min-height:105px;aspect-ratio:auto}.caption{padding:12px}.caption strong{font-size:17px}.caption small,.caption span{font-size:13px}.cover .play{height:30px;width:30px;font-size:12px;inset:auto auto 6px 6px}.modes>*{font-size:14px}.chips button{font-size:13px;padding:7px 9px 5px}.links a{font-size:14px}.profile strong{font-size:18px}.track small{font-size:13px}.pin{width:32px;height:32px}.track strong{font-size:16px}.go{font-size:13px}.modes{margin-top:13px}.controls{align-items:stretch;flex-direction:column;gap:4px}}
 @media(max-width:385px){.modes>*{font-size:12px}.modes{gap:2px;padding:4px}.modes button{padding:6px 2px}.track{gap:7px;padding:10px}.caption{padding:9px}.caption strong{font-size:15px}}
+
+/* The mini player lives outside the result grid so filtering never reloads it. */
+#mini{
+ --inset:clamp(10px,1.4vw,24px);
+ position:fixed;z-index:12;left:max(env(safe-area-inset-left),var(--inset));bottom:calc(var(--bottom) + 9px);
+ width:min(378px,calc(100vw - 2 * var(--inset)));max-height:calc(100dvh - var(--bottom) - 18px);
+ background:var(--paper);color:var(--text);border:1px solid var(--line);border-radius:18px;
+ box-shadow:0 12px 48px #071f1a35,0 2px 10px #081c161b;overflow:auto;overscroll-behavior:contain;
+}
+#mini.east:not(.wide){left:auto;right:max(env(safe-area-inset-right),var(--inset))}
+#mini.wide{width:min(830px,95vw,calc((100dvh - var(--bottom) - 130px) * 1.7778));min-width:min(378px,95vw);left:50%;transform:translateX(-50%);bottom:calc(var(--bottom) + 12px)}
+#mini.wide #moveMini,#mini.wide .enlarge,#mini:not(.wide) .shrink{display:none}
+.miniBar,.miniBottom{display:flex;align-items:center}
+.miniBar{padding:7px 12px 7px 6px;gap:2px;background:var(--paper)}
+.miniInfo{flex:1;min-width:0;padding-inline-end:4px}
+.miniInfo strong,.miniInfo span{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.miniInfo strong{font-size:16px;line-height:1.5}
+.miniInfo span,.miniBottom{font-size:13px;color:var(--muted)}
+.miniBar button{color:var(--accent);min-width:40px;min-height:42px}
+.miniBar svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#closeMini,.miniBar button:hover{background:var(--soft)}
+#miniMedia{width:100%;aspect-ratio:16/9;min-height:200px;background:var(--deep);overflow:hidden}
+#miniMedia iframe,#miniMedia img,#miniMedia a{display:block;width:100%;height:100%;border:none;object-fit:cover}
+
+.miniBottom{padding:0 13px;justify-content:space-between;gap:5px}
+.miniBottom button{font-size:14px;font-weight:700;color:var(--accent);padding:10px 0;white-space:nowrap}
+.miniBottom button:hover{text-decoration:underline}
+
+:root.playing body{padding-bottom:calc(var(--bottom) + 338px)}
+:root.playing{scroll-padding-bottom:calc(var(--bottom) + 322px)}
+button.film,button.track{display:block;width:100%;min-width:0;text-align:start;padding:0;font-weight:400}
+button.track{display:flex;justify-content:normal;padding:15px 13px}
+.film[aria-current=true],.track[aria-current=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.film[aria-current=true] .play{background:var(--accent);color:var(--paper)}
+@media(max-width:850px){button.track{padding:12px}}
+@media(max-width:610px){
+ #mini{--inset:7px;width:min(358px,calc(100vw - 14px));border-radius:15px}
+ #moveMini{display:none}
+ #mini.wide{width:calc(100vw - 12px);min-width:0;bottom:50%;transform:translate(-50%,50%);max-height:94dvh}
+ #mini.wide #miniMedia{height:min(52dvh,440px);aspect-ratio:auto;background:#000}
+ #mini.wide #miniMedia img{object-fit:contain}
+ button.film{display:flex;justify-content:start}
+ .miniBar{padding-block:4px}
+ .miniInfo strong{font-size:15px}
+ .miniBottom button{padding:8px 0}
+}
+@media(max-height:440px){
+ #mini,#mini.wide{bottom:5px;max-height:calc(100dvh - 10px)}
+ #mini.wide{transform:translateX(-50%);width:min(95vw,max(390px,calc((100dvh - 110px) * 1.7778)))}
+ .miniBar{padding-block:2px}
+ .miniBottom button{padding:5px 0}
+}
+#miniMedia video{display:block;width:100%;height:100%;background:#000;object-fit:contain}
+#miniMedia.details,#mini.wide #miniMedia.details{
+ background:var(--soft);color:var(--text);padding:16px;display:grid;gap:10px;
+ justify-items:center;align-content:center;min-height:0;height:auto;aspect-ratio:auto;text-align:center
+}
+#miniMedia.details img{width:100%;aspect-ratio:16/9;max-height:28dvh;object-fit:cover;border-radius:10px}
+#miniMedia.details small{color:var(--muted);font-size:14px}
+#miniMedia.details strong{font-size:17px;max-width:100%;overflow-wrap:anywhere}
+#miniMedia.details audio{margin:0;width:100%}
+#miniMedia.details button{min-height:42px;padding:8px 17px;border-radius:25px;color:var(--paper);background:var(--accent);font-size:15px;font-weight:700}
+#miniState{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#miniSource{flex-shrink:0}
+#miniSource:hover,.copyBtn:hover{text-decoration:underline}
+.links .copyBtn{background:var(--paper);color:var(--accent);font-size:14px;font-weight:700;padding:8px 13px}
+#voice #provider{font-size:14px;font-weight:700;color:var(--accent);padding:0 3px;min-height:34px}
+:root.playing #message:not(:empty){bottom:auto;top:14px}
+button.film{align-self:stretch}
+button.film .caption{display:block;text-align:right}
+button.film .cover{display:block}
+@media(max-width:610px){button.film .cover{width:39%;align-self:stretch}button.film .caption{flex:1;min-width:0}}
+@media(max-width:385px){button.track{gap:7px;padding:10px}}
+button.track .trackInfo{flex:1;min-width:0;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -242,7 +316,7 @@ select{font:inherit;font-size:16px;padding:9px 12px;max-width:100%;min-width:0;c
 <aside id="voice" hidden>
 <label class="choose" for="recitation">اختر صوت القارئ<select id="recitation"></select></label>
 <div id="embedded" hidden></div>
-<div><b id="speaker"></b><a id="provider" rel="noopener noreferrer" target="_blank">مصدر الصوت ↗</a></div>
+<div><b id="speaker"></b><button id="provider" type="button">نسخ رابط الصوت</button></div>
 <audio controls preload="none" dir="ltr"></audio>
 <p id="problem" role="status" hidden>تعذّر تشغيل التسجيل هنا. جرّب فتح مصدر الصوت.</p>
 </aside>
@@ -254,6 +328,30 @@ select{font:inherit;font-size:16px;padding:9px 12px;max-width:100%;min-width:0;c
 <noscript>فعّل جافاسكربت لعرض النصوص.</noscript>
 <div class="credits"><p>تطوير النسخة · أبوالحسن عبدالهادي © ٢٠٢٦</p></div>
 </main>
+<section id="mini" aria-label="مشغّل الفيديو المصغّر" hidden>
+  <div class="miniBar">
+    <div class="miniInfo" aria-live="polite" aria-atomic="true">
+      <strong id="miniName"></strong>
+      <span id="miniBy"></span>
+    </div>
+    <button id="moveMini" type="button" title="نقل المشغّل للجهة الأخرى" aria-label="نقل المشغّل للجهة الأخرى">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18M8 7l-5 5 5 5m8-10 5 5-5 5"/></svg>
+    </button>
+    <button id="resizeMini" type="button" title="تكبير المشغّل" aria-label="تكبير المشغّل" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="enlarge" d="M4 10V4h6m4 0h6v6M4 14v6h6m4 0h6v-6"/><path class="shrink" d="M10 4v6H4m16 0h-6V4M4 14h6v6m4 0v-6h6"/></svg>
+    </button>
+    <button id="closeMini" type="button" title="إغلاق المشغّل" aria-label="إغلاق المشغّل">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg>
+    </button>
+  </div>
+  <div id="miniMedia"></div>
+  <input type="file" id="miniFile" accept="audio/*,video/*" aria-label="اختيار تسجيل من الجهاز" hidden>
+  <div class="miniBottom">
+    <span id="miniState"></span>
+    <button id="miniSource" type="button">نسخ رابط المصدر</button>
+  </div>
+</section>
+
 <footer><nav aria-label="التنقل الرئيسي"><a href="/qoran/" class="q-nav-extra"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-8H9v8H4a1 1 0 0 1-1-1Z"/></svg><span>الرئيسية</span></a><a href="/qoran/read/" class="q-nav-extra"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg><span>المصحف</span></a><a href="/qoran/duas/" class="q-nav-extra"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4v8l4 3-2-4q-.5-1 .5-1.5T9 10l2 3q1 1 1 4v4H8l-5-6V5q0-2 2-1ZM19 4v8l-4 3 2-4q.5-1-.5-1.5T15 10l-2 3q-1 1-1 4v4h4l5-6V5q0-2-2-1Z"/></svg><span>الأدعية</span></a><a href="/qoran/poems/" class="q-nav-extra" aria-current="page"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 22V3m0 1C11 0 13 8 21 3v11c-8 5-10-3-16 1"/></svg><span>القصائد</span></a><a href="/qoran/contact/" class="q-nav-extra"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v14H9l-6 4zM7 9h10M7 13h6"/></svg><span>تواصل</span></a><a href="/qoran/settings/" class="q-nav-extra"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h5m4 0h7M4 18h8m4 0h4M4 12h11m4 0h1M9 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0M15 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0M12 18a2 2 0 1 0 4 0 2 2 0 1 0-4 0"/></svg><span>الإعدادات</span></a></nav></footer>
 <div id="message" role="status"></div>
 <script id="data" type="application/json">[{"id":"karbala","title":"كربلا، لا زلتِ كربًا وبلا","group":"الإمام الحسين","kind":"مختارات","credit":"الشريف الرضيّ","source":"https://github.com/OpenITI/0425AH/blob/4a932d828dcb912f638be00ba4223860f5241195/data/0406SharifRadi/0406SharifRadi.Diwan/0406SharifRadi.Diwan.JK007608-ara1#L548","lines":[["كربلا، لا زلتِ كربًا وبلا","ما لقي عندكِ آل المصطفى"],["كم على تربك لما صرعوا","من دم سال ومن دمع جرى"],["كم حصان الذيل يروي دمعها","خدها عند قتيل بالظما"],["تمسح الترب على إعجالها","عن طلى نحر رميل بالدما"],["وضيوف لفلاة قفرة","نزلوا فيها على غير قرى"],["لم يذوقوا الماء حتى اجتمعوا","بحدّي السيف على ورد الردى"],["تكسف الشمس شموسا منهم","لا تداينها ضياءً وعلا"],["وتنوش الوحش من أجسادهم","أرجل السبق وأيمان الندى"],["ووجوها كالمصابيح، فمن","قمر غاب، ونجم قد هوى"],[],["يا قتيلًا قوض الدهر به","عمد الدين وأعلام الهدى"],["قتلوه بعد علم منهم","أنّه خامس أصحاب الكسا"],["وصريعا عالج الموت بلا","شد لحيين ولا مد ردى"],["غسلوه بدم الطعن، وما","كفنوه غير بوغاء الثرى"],["مرهقا يدعو ولا غوث له","بأب بر وجد مصطفى"],["وبأم رفع الله لها","علما ما بين نسوان الورى"]]},{"id":"ya-suyuf","title":"إن كان دين محمد لم يستقم","group":"الإمام الحسين","kind":"مختارات","credit":"محسن أبو الحبّ الكبير","source":"https://github.com/OpenITI/1325AH/blob/80d3a50df5ff6f832350e25e01e792329596c1ec/data/1305MuhsinAbuHubb/1305MuhsinAbuHubb.Diwan/1305MuhsinAbuHubb.Diwan.Rafed0001633-ara1#L3968","lines":[["لاقى الحسين بك المنون وإنني","لاقيت فيك عن الحسين منوني"],["يا بيضة الإسلام أنت حرية","بعد الحسين بصفقة المغبون"],["أعطى الذي ملكت يداه إلهه","حتى الجنين فداه كل جنين"],["في يوم ألقى للمهالك نفسه","كيما تكون وقاية للدين"],["وبيوم قال لنفسه من بعدما","أدى بها حق المعالي بيني"],["أعطيت ربي موثقا لا ينقضي","إلا بقتلي فاصعدي وذريني"],["إن كان دين محمد لم يستقم","إلا بقتلي يا سيوف خذيني"],["هذا دمي فلترو صادية الظبا","منه وهذا للرماح وتيني"],[],["خذها إليك هدية ترضى بها","يا ربّ أنت وليها من دوني"],["أنفقت نفسي في رضاك ولا","أراني فاعلا شيئا وأنت معيني"],["ما كان قربان الخليل نظير ما","قربته كلا ولا ذا النون"],["هذي رجالي في رضاك ذبائح","ما بين منحور وبين طعين"],["رأسي وأرؤس أسرتي مع نسوتي","تهدى لرجس في الضلال مبين"],["وإليك أشكو خالقي من عصبة","جهلوا مقامي بعدما عرفوني"],["جعلوا عظامي موطئا لخيولهم","يا رب ما ذنب به أخذوني"],["ماء الفرات محلل لكلابهم","وأنا الذي من ورده منعوني"],["ميراث جدي خالص لي دونهم","ما بالهم عن إرثه طردوني"],["أوصى نبيك قومه في آله","وأنا ابنه حقا وما حفظوني"],["هذا وقد كنت الرقيب عليهم","يؤذيك ما من فعلهم يؤذيني"]]},{"id":"afatim","title":"أفاطم لو خلتِ الحسين","group":"الإمام الحسين","kind":"مختارات","credit":"دعبل الخزاعي","source":"https://github.com/OpenITI/0250AH/blob/f696aad3d7ebc3c4fcaf0ef9f8fd6d17df736797/data/0246DicbilKhuzaci/0246DicbilKhuzaci.Diwan/0246DicbilKhuzaci.Diwan.JK007615-ara1#L75","lines":[["مدارس آيات خلت من تلاوة","ومنزل وحي مقفر العرصات"],["ديار علي والحسين وجعفر","وحمزة والسجاد ذي الثفنات"],["منازل، وحي الله ينزل بينها","على أحمد المذكور في السورات"],["منازل قوم يهتدى بهداهم","فتؤمن منهم زلة العثرات"],["منازل كانت للصلاة وللتقى","وللصوم والتطهير والحسنات"],["ديار عفاها جور كل منابذ","ولم تعف للأيام والسنوات"],["فيا وارثي علم النبي وآله","عليكم سلام دائم النفحات"],["قفا نسأل الدار التي خف أهلها","متى عهدها بالصوم والصلوات؟"],[],["أفاطم لو خلتِ الحسينَ مُجدّلًا","وقد مات عطشانًا بشط فرات"],["إذن للطمتِ الخد فاطم عنده","وأجريت دمع العين في الوجنات"],["أفاطم قومي يا ابنة الخير واندبي","نجوم سماوات بأرض فلاة"],["توفوا عطاشا بالعراء فليتني","توفيت فيهم قبل حين وفاتي"],["إلى الله أشكو لوعة عند ذكرهم","سقتني بكأس الثكل والفظعات"]]},{"id":"abbas","title":"هو العباس ليث بني نزار","group":"أبو الفضل العباس","kind":"مختارات","credit":"حيدر الحلّي","source":"https://github.com/OpenITI/1325AH/blob/80d3a50df5ff6f832350e25e01e792329596c1ec/data/1304HaydarIbnSulaymanHilli/1304HaydarIbnSulaymanHilli.Diwan/1304HaydarIbnSulaymanHilli.Diwan.JK007638-ara1#L1459","lines":[["هو العباس ليث بني نزار","ومن قد كان للاجي عصاما"],["هزبر أغلب تخذ اشتباك","الرماح بحومة الهيجا أجاما"],["فمدت فوقه العقبان ظلا","ليقريها جسومهم طعاما"],["وواجهت الضبا منه محيا","منيرا نوره يجلو الظلاما"],["أخلاء تصافحه يراها","إذا اختلفت بجبهته لطاما"],["أبي عند مس الضيم يمضي","بعزم يقطع العضب الحساما"]]},{"id":"ashura","title":"أيام عاشوراء","group":"شهداء الطف","kind":"قصيدة","credit":"محسن أبو الحبّ الكبير","source":"https://github.com/OpenITI/1325AH/blob/80d3a50df5ff6f832350e25e01e792329596c1ec/data/1305MuhsinAbuHubb/1305MuhsinAbuHubb.Diwan/1305MuhsinAbuHubb.Diwan.Rafed0001633-ara1#L3669","lines":[["جاءت تفجر أكبدا وعيونا","أيام عاشورا بكا وحنينا"],["ضربت على وجه السماء ملاءة","صبغت زواهرها حوالك جونا"],["وتراكمت سحبا فأمطرت الثرى","غيثا فأنبتها شجى ورنينا"],["ما ينقضي عمر الزمان وإنما","يقضي بها كل امرئ محزونا"],["ما قيل هلّ محرّم إلا انثنى","قلبي بتجديد الأسى مفتونا"],["أو كان يوم منه إلا كان لي","سببا إلى طول البكاء سنينا"],["لا مرحبا بك يا محرم لم تدع","قلبا على بشر به مأمونا"],["سل غير قلبي سلوة إن الأسى","لم يتخذ غيري عليه أمينا"],["حقا على عيني أن لا يبرحا","ينثرن فيه اللؤلؤ المكنونا"],["أيقال قد قتل الحسين عفا","على هذي الليالي شد ما يبغينا"],["روعن قلب محمد في آله","أترى لهن على النبي ديونا"],["أضحى يقلب كفه متأسفا","أكذا يجرعني الزمان الهونا"],["أعلى بَنِيَّ تُسَلُّ أشفار الضبا","حتى استقين دماءهم فسقينا"],["من لي بفتياني عطاشى جرعوا","بدلا من الماء الزلال منونا"],["من لي بفتياني عرايا في الثرى","لم تلق تغسيلا ولا تكفينا"],["من لي بنسواني تؤلم قسوة","منها السياط معاصما ومتونا"],["هذي بناتي بعد قتل حماتها","عاد العدو لسلبها مأذونا"],["مستصرخات بي وأنى لي بها","لأكون عنها دافعا ومعينا"],["لا ذنب لي يا رب إلا إنني","أوضحت نهجا للرشاد مبينا"],["كل امرئ ميراثه في ولده","لم صار إرثي عن بني مصونا"],["ما لاح لي يوما بيثرب كوكب","إلا وعاد بكربلا مدفونا"],["اليوم أعضاد المطي قواصر","ما لم يثرن بكربلاء مئينا"],["يحملننا والوجد ملء صدورنا","حتى يلجن رواقها المأمونا"],["يا كربلا أصبحت محسود السما","إذ صرت للعرش العظيم قرينا"],["لو لم تكوني بقعة ميمونة","ما اخترت ذاك الطيب الميمونا"],["يا من أبى الرحمان إلا حبهم","حصنا يكون من البلاء حصينا"],["ما لم يروعني البلاء ولم يكن","حبلي بغير ولائكم مقرونا"]]},{"id":"gharib","title":"يا غريب الديار","group":"الإمام الحسين","kind":"مختارات","credit":"الشريف الرضيّ","source":"https://github.com/OpenITI/0425AH/blob/4a932d828dcb912f638be00ba4223860f5241195/data/0406SharifRadi/0406SharifRadi.Diwan/0406SharifRadi.Diwan.JK007608-ara1#L11978","lines":[["أتراني أعير وجهي صونا","وعلى وجهه تجول الخيول"],["أتراني ألذ ماء، ولما","يرو من مهجة الإمام الغليل"],[],["قد سلبن القناع عن كل وجه","فيه للصون من قناع بديل"],["وتنقبن بالأنامل، والدمع","على كل ذي نقاب دليل"],["وتشاكين، والشكاة بكاء","وتنادين، والنداء عويل"],["يا غريبَ الديار صبري غريب","وقتيل الأعداء، نومي قتيلُ"],["بي نزاع يطغى إليك وشوق","وغرام وزفرة وعويل"],["ليت أني ضجيع قبرك، أو","أنّ ثراه بمدمعي مطلول"],["لا أغب الطفوف في كل يوم","من طراق الأنواء غيث هطول"],["مطر ناعم، وريح شمال","ونسيم غضّ وظل ظليل"]]},{"id":"al-taff","title":"أحبّتي ما لكم حالفتم التربا","group":"شهداء الطف","kind":"مختارات","credit":"محسن أبو الحبّ الكبير","source":"https://github.com/OpenITI/1325AH/blob/80d3a50df5ff6f832350e25e01e792329596c1ec/data/1305MuhsinAbuHubb/1305MuhsinAbuHubb.Diwan/1305MuhsinAbuHubb.Diwan.Rafed0001633-ara1#L554","lines":[["أحبّتي ما لكم حالفتم التربا","لا طاب بعدكم عيشي ولا عذبا"],["ما عودت طول هذا النوم أعينكم","ليلا ولا أصبحت مكحولة هدبا"],["ما بالكم هكذا نمتم كأنكم","آليتم أن تقيموا تحتها حقبا"],["حقا رأيتم بلاد الله قد خلصت","كرامها عطبا فاخترتم العطبا"],["والله ما غبتم عني وإن لكم","في مهجتي منزلا لا ينثني رحبا"],["من لي بيومكم لو كنت مدركه","نسيت ما قد بقي مني وما ذهبا"],["كنتم كنوزا ولا والله ما ملئت","إلا جواهر قدس تزدري الذهبا"],["أنتم لعمري حواريّ ابن فاطمة","إذ لم يجبه سواكم ساعة انتدبا"],["أنفقتم في سبيل الله أنفسكم","فنلتم فوق ما أملتم رتبا"],["ما فتية الكهف أعلى منكم شرفا","أنتم أشد وأقوى منهم سببا"],["ناموا وما نمتم لهفي كنومهم","أنى وقد قطعت أعضاؤكم إربا"],["فروا وما قابلوا والله من أحد","وما فررتم وقد قابلتم اللجبا"],["كان الرقيم لهم كهفا يضمهم","ولم يكن كهفكم إلا قنا وظبا"],[],["ما كان أعظمكم يوم الوفاء وفا","ما كان أكرمكم يوم الإباء إبا"],["يا حبذا كربلا أرضا مطهرة","ثوت بها عصب أكرم بها عصبا"],["كانت لعمر أبي أرضا فمذ حظيت","بكم أعيدت سما مملوءة شهبا"],["فها هي اليوم تزهو وهي حالية","بكم كأن عليها اللؤلؤ الرطبا"],[],["بنصركم مهجة الهادي وبهجته","نصرتم الله لا هزلا ولا لعبا"],["قتلتم قتل الرحمن قاتلكم","ماذا أصاب له الويلات وإكتسبا"],["وتحت أيديكم الماء المباح جرى","ولم تذوقوه لهفي ليته نضبا"]]},{"id":"ya-ayn","title":"يا عين في كربلا","group":"شهداء الطف","kind":"مختارات","credit":"ديك الجنّ الحمصي","source":"https://github.com/OpenITI/0250AH/blob/f696aad3d7ebc3c4fcaf0ef9f8fd6d17df736797/data/0235DikJinn/0235DikJinn.Diwan/0235DikJinn.Diwan.JK007616-ara1#L121","lines":[["يا عين لا للغضا ولا الكثب","بُكا الرزايا سوى بكا الطرب"],["جودي وجدي بملء جفنيك ثم","احتفلي بالدموع وانسكبي"],["يا عين في كربلا مقابر قد","تركن قلبي مقابر الكرب"],["مقابر تحتها منابر من","علم وحلم ومنظر عجب"],["من البهاليل آل فاطمة","أهل المعالي والسادة النجب"],["كم شرقت منهم السيوف وكم","رويت الأرض من دم سرب"],["نفسي فداء لكم ومن لكم","نفسي وأمي وأسرتي وأبي"],["لا تبعدوا يا بني النبي على","أن قد بعدتم والدهر ذو نُوَب"],["يا نفس لا تسأمي ولا تضقي","ورسي على الخطب رسوة الهضب"],["صوني شعاع الضمير واستشعري","الصبر وحسن العزاء، واحتسبي"]]},{"id":"bab","title":"أبا الفضل بابك لن يغلقا","group":"أبو الفضل العباس","kind":"مختارات","credit":"محسن أبو الحبّ الكبير","source":"https://github.com/OpenITI/1325AH/blob/80d3a50df5ff6f832350e25e01e792329596c1ec/data/1305MuhsinAbuHubb/1305MuhsinAbuHubb.Diwan/1305MuhsinAbuHubb.Diwan.Rafed0001633-ara1#L2366","lines":[["أبا الفضل بابك لن يغلقا","وغر معاليك لا ترتقى"],["علوت وكان أبوك عليا","وفت وهيهات أن تلحقا"],["وقيت بنفسك أيّ أخٍ","كريم لنفسك نفسي الوقا"],["أبو الفضل أنت وما فاضل","من الناس إلا نداك استقى"],["فلله عهدك ما أوثقا","ولله وعدك ما أصدقا"],["وطلقت دنياك زهدا بها","كذاك أبوك لها طلقا"],["وخافت يداك مصافحة","اللئام ففارقتا المرفقا"],["نسينا ابن مامة كعبا كما","ذكرنا بموقفك الخندقا"],["إذا كان جدك ساقي الحجيج","فأنت جدير بحمل السقا"],["لتطفئ أكباد آل النبي","غداة الظماء لها أحرقا"]]},{"id":"qulub","title":"لك يا كربلاء بقلبي كلوم","group":"الإمام الحسين","kind":"مختارات","credit":"محسن أبو الحبّ الكبير","source":"https://github.com/OpenITI/1325AH/blob/80d3a50df5ff6f832350e25e01e792329596c1ec/data/1305MuhsinAbuHubb/1305MuhsinAbuHubb.Diwan/1305MuhsinAbuHubb.Diwan.Rafed0001633-ara1#L3590","lines":[["لك يا كربلاء بقلبي كلوم","أنا منها ما عشت عمري كليم"],["فارقتني مسرتي مذ ترعرعت","فحزني حتى الممات مقيم"],["كيف لا والحسين فيك رهين","وبنوه والماجدون القروم"],["كلهم أبحر إذا أجدب الدهر","وإن أظلم الزمان نجوم"],["أين حلوا حلت بهم نائبات","بعضها يوم كربلا المعلوم"],[],["يا حريقي لفقدهم يا حريقي","ليس يطفئه دمعي المسجوم"],["عقم الدهر أن يجيء بأخرى","مثل هذي وإنه لعقيم"],["جئ بعذر يا دهر أو لا فإني","لك ما عشت في الزمان خصيم"]]}]</script>
@@ -267,11 +365,116 @@ const mediaLibrary = (() => {
    if(cls)out.className=cls;
    node.append(out);return out;
  };
- const external=(node,url,label,cls)=>{
-   const a=el(node,'a',label,cls);
-   a.href=url;a.target='_blank';a.rel='noopener noreferrer';
-   return a;
+ const shell=$('mini'),screen=$('miniMedia'),file=$('miniFile'),sizeButton=$('resizeMini');
+ let selected=null,origin=null,blobURL='',copyToken=0;
+ function copyBtn(btn,link,label){
+   btn.textContent=label;
+   btn.onclick=async()=>{
+     const saved=++copyToken;
+     try{
+       await navigator.clipboard.writeText(link);
+       if(saved!==copyToken)return;
+       btn.textContent='نُسخ الرابط';
+       setTimeout(()=>{if(btn.textContent==='نُسخ الرابط')btn.textContent=label},1700);
+     }catch{window.prompt('انسخ الرابط',link)}
+   };
+ }
+ function wide(value){
+   shell.classList.toggle('wide',value);
+   sizeButton.title=value?'تصغير المشغّل':'تكبير المشغّل';
+   sizeButton.setAttribute('aria-expanded',String(value));
+   sizeButton.setAttribute('aria-label',sizeButton.title);
+ }
+ function clearMedia(){
+   screen.replaceChildren();
+   screen.className='';
+   file.value='';
+   if(blobURL)URL.revokeObjectURL(blobURL);
+   blobURL='';
+ }
+ function dismiss(returnFocus=true){
+   if(!selected)return;
+   const ref=origin;
+   selected=null;origin=null;
+   shell.hidden=true;
+   document.documentElement.classList.remove('playing');
+   shell.classList.remove('east');
+   wide(false);clearMedia();
+   ref?.removeAttribute('aria-current');
+   if(returnFocus&&ref?.isConnected)ref.focus({preventScroll:true});
+ }
+ function details(entry){
+   screen.className='details';
+   if(entry.id){
+     const cover=el(screen,'img');cover.alt='';
+     cover.src='https://i.ytimg.com/vi/'+entry.id+'/hqdefault.jpg';
+     cover.onerror=()=>cover.remove();
+   }
+   el(screen,'strong',entry.title);
+   if(entry.album)el(screen,'span',entry.album);
+   el(screen,'small','التسجيل غير متاح للبث هنا. يمكنك تشغيل نسختك من الجهاز.');
+   const local=el(screen,'button','تشغيل ملف من جهازي');
+   local.onclick=()=>file.click();
+ }
+ function launch(entry,button){
+   const repeat=selected?.source===entry.source && selected?.duration===entry.duration;
+   origin?.removeAttribute('aria-current');
+   origin=button;
+   origin.setAttribute('aria-current','true');
+   if(repeat){wide(false);return}
+   selected=entry;clearMedia();
+   $('miniName').textContent=entry.title;
+   $('miniName').title=entry.title;
+   $('miniBy').textContent=entry.person;
+   $('miniState').textContent=entry.duration?'صوت الشيعة · '+entry.duration:entry.kind===0?'معاينة · يوتيوب':'يوتيوب';
+   copyBtn($('miniSource'),entry.source,'نسخ رابط المصدر');
+   shell.hidden=false;shell.scrollTop=0;
+   document.documentElement.classList.add('playing');
+   wide(false);
+   if(entry.kind===0){details(entry);return}
+   const iframe=document.createElement('iframe');
+   iframe.title=entry.title+' · '+entry.person;
+   iframe.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
+   iframe.allowFullscreen=true;
+   iframe.referrerPolicy='strict-origin-when-cross-origin';
+   iframe.src='https://www.youtube-nocookie.com/embed/'+entry.id+'?playsinline=1&hl=ar&rel=0&autoplay=1';
+   screen.replaceChildren(iframe);
+ }
+ function connect(button,entry){
+   const action=entry.kind===0?'التفاصيل':'التشغيل في نافذة مصغّرة';
+   button.type='button';
+   button.setAttribute('aria-controls','mini');
+   button.setAttribute('aria-label',entry.title+'، '+entry.person+'، '+action+(entry.duration?'، '+entry.duration:''));
+   if(selected&&selected.source===entry.source&&selected.duration===entry.duration){
+     button.setAttribute('aria-current','true');origin=button;
+   }
+   button.onclick=()=>launch(entry,button);
+ }
+ file.onchange=()=>{
+   const chosen=file.files?.[0];
+   if(!selected||!chosen)return;
+   const isVideo=chosen.type.startsWith('video/');
+   if(!isVideo&&!chosen.type.startsWith('audio/')){$('miniState').textContent='اختر ملف صوت أو فيديو';return}
+   clearMedia();
+   const player=document.createElement(isVideo?'video':'audio');
+   player.controls=true;player.playsInline=true;player.dir='ltr';
+   blobURL=URL.createObjectURL(chosen);
+   player.src=blobURL;
+   player.setAttribute('aria-label',chosen.name);
+   $('miniState').textContent='من جهازك · '+chosen.name;
+   player.onerror=()=>{if(!player.isConnected)return;clearMedia();details(selected);$('miniState').textContent='تعذّر تشغيل الملف'};
+   if(!isVideo)screen.className='details';
+   screen.replaceChildren(player);
+   player.play().catch(()=>{});
  };
+ $('closeMini').onclick=()=>dismiss();
+ $('moveMini').onclick=()=>shell.classList.toggle('east');
+ sizeButton.onclick=()=>wide(!shell.classList.contains('wide'));
+ addEventListener('keydown',e=>{
+   if(e.key!=='Escape'||!selected||e.defaultPrevented)return;
+   if(shell.classList.contains('wide'))wide(false);else dismiss();
+ });
+ addEventListener('pagehide',()=>dismiss(false));
  const arabic=x=>x.toLocaleString('ar-IQ');
  const normal=s=>s.normalize('NFKC').toLowerCase().replace(/[\u064b-\u065f\u0670\u06d6-\u06edـ]/g,'')
     .replace(/[إأآٱ]/g,'ا').replace(/[یىئ]/g,'ي').replace(/ک/g,'ك').replace(/ؤ/g,'و').replace(/ة/g,'ه')
@@ -304,15 +507,15 @@ const mediaLibrary = (() => {
      $('none').hidden=!!found.length;
      if(!more){grid.replaceChildren();limit=18;}
      for (const [kind,name,person,id] of found.slice(grid.childElementCount,limit)){
-       const a=external(grid,url(id),'','film');
-       a.setAttribute('aria-label',name+'، '+person+'، مشاهدة على يوتيوب');
-       const cover=el(a,'div','','cover');
+       const a=el(grid,'button','','film');
+       connect(a,{id,kind,title:name,person,source:url(id)});
+       const cover=el(a,'span','','cover');
        const image=el(cover,'img');image.alt='';image.loading='lazy';image.referrerPolicy='no-referrer';
        image.onerror=()=>image.remove();
        image.src='https://i.ytimg.com/vi/'+id+'/hqdefault.jpg';
-       el(cover,'span','▶','play');
-       const caption=el(a,'div','','caption');
-       el(caption,'small',labels[kind]+' · يوتيوب ↖');
+       el(cover,'span',kind===0?'ⓘ':'▶','play');
+       const caption=el(a,'span','','caption');
+       el(caption,'small',labels[kind]+(kind===0?' · معاينة':' · يوتيوب'));
        el(caption,'strong',name);
        el(caption,'span',person);
      }
@@ -338,6 +541,7 @@ const mediaLibrary = (() => {
    const artistWords=artists.map(a=>normal(a[0]));
    let active=-1,limit=24;
    function toggle(read){
+     dismiss(false);
      $('texts').hidden=!read;$('listen').hidden=read;
      sound.setAttribute('aria-pressed',String(!read));written.setAttribute('aria-pressed',String(read));
    }
@@ -372,21 +576,22 @@ const mediaLibrary = (() => {
          el(desc,'strong',name);
          el(desc,'small',i===0?arabic(tracks.length)+' تسجيلًا ضمن '+arabic(albums.length)+' إصدارًا ومجلسًا':'مكتبة الرادود على صوت الشيعة');
          const links=el(div,'div','','links');
-         external(links,href,'صوت الشيعة ↖');
-         if(i===0)external(links,'https://www.youtube.com/@BasimKarbalaei','قناة يوتيوب ↖');
+         copyBtn(el(links,'button','','copyBtn'),href,'نسخ رابط صوت الشيعة');
+         if(i===0)copyBtn(el(links,'button','','copyBtn'),'https://www.youtube.com/@BasimKarbalaei','نسخ رابط القناة');
        }
      }
-     $('amount').textContent=arabic(results.length)+' نتيجة · استمع عند المصدر';
+     $('amount').textContent=arabic(results.length)+' نتيجة · فهرس التسجيلات';
      $('unmatched').hidden=!!(results.length||chosen.length);
      for(const item of results.slice(list.childElementCount,limit)){
-       const a=external(list,item.link,'','track');
-       el(a,'span','▶','pin');
-       const meta=el(a,'div');el(meta,'strong',item.title);
+       const a=el(list,'button','','track');
+       connect(a,{...item,source:item.link,kind:0,id:item.duration?null:videos[item.index][3]});
+       el(a,'span','ⓘ','pin');
+       const meta=el(a,'span','','trackInfo');el(meta,'strong',item.title);
        el(meta,'small',item.person+(item.duration?' · '+item.album:''));
        const go=el(a,'span','','go');
        if(item.duration)el(go,'bdi',item.duration).dir='ltr';
-       el(go,'span',item.duration?'الاستماع ↖':'يوتيوب ↖');
-       a.title=item.duration?'افتح صفحة التسجيل على صوت الشيعة، ثم اختر '+item.title:'فتح الفيديو على يوتيوب';
+       el(go,'span',item.duration?'التفاصيل':'معاينة');
+       a.title='تفاصيل التسجيل';
      }
      $('further').hidden=results.length<=limit;
    }
@@ -397,6 +602,7 @@ const mediaLibrary = (() => {
    return videos.filter(v=>v[4]===id);
  }
  function reset(){
+   dismiss(false);
    $('embedded').replaceChildren();$('embedded').hidden=true;
    $('recitation').replaceChildren();
    $('voice').hidden=true;
@@ -411,12 +617,13 @@ const mediaLibrary = (() => {
    const picker=$('recitation'),audio=document.querySelector('audio'),screen=$('embedded');
    for(const [i,[name,src]] of options.entries())el(picker,'option',name+(src?' · صوت':' · يوتيوب')).value=i;
    picker.onchange=()=>{
+     dismiss(false);
      const [name,src,href,id]=options[+picker.value];
      audio.onerror=null;audio.pause();
      if(audio.hasAttribute('src')){audio.removeAttribute('src');audio.load()}
      screen.replaceChildren();screen.hidden=!!src;audio.hidden=!src;
      $('speaker').textContent='بصوت '+name;
-     $('provider').href=href;$('provider').textContent=src?'مصدر الصوت ↖':'فتح يوتيوب ↖';
+     copyBtn($('provider'),href,src?'نسخ رابط الصوت':'نسخ رابط يوتيوب');
      $('problem').hidden=true;
      if(src){
        audio.setAttribute('aria-label',row.title+' بصوت '+name);
@@ -426,21 +633,14 @@ const mediaLibrary = (() => {
            picker.value=String(alternative);
            picker.onchange();
            $('problem').textContent='تعذّر البث الصوتي. اختر عرض الدعاء من يوتيوب بصوت القارئ نفسه.';
-         }else $('problem').textContent='تعذّر تشغيل التسجيل. جرّب قارئًا آخر أو افتح مصدر الصوت.';
+         }else $('problem').textContent='تعذّر تشغيل التسجيل. جرّب قارئًا آخر.';
          $('problem').hidden=false;
        };
        audio.onplaying=()=>{$('problem').hidden=true;};
        audio.src=src;
      }else{
-       const play=el(screen,'button','▶ عرض التسجيل من يوتيوب','start');
-       play.onclick=()=>{
-         const frame=document.createElement('iframe');
-         frame.title=row.title+' بصوت '+name;
-         frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
-         frame.referrerPolicy='strict-origin-when-cross-origin';
-         frame.src='https://www.youtube-nocookie.com/embed/'+id+'?playsinline=1&hl=ar&rel=0';
-         screen.replaceChildren(frame);
-       };
+       const play=el(screen,'button','▶ التشغيل في نافذة مصغّرة','start');
+       connect(play,{kind:1,id,title:row.title,person:name,source:href});
      }
    };
    picker.onchange();
