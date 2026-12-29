@@ -136,6 +136,15 @@ select{font:inherit;font-size:16px;padding:9px 12px;max-width:100%;min-width:0;c
 #embedded iframe{width:100%;min-height:210px;aspect-ratio:16/9;border:none;border-radius:12px;display:block;background:#111}
 .start{display:block;width:100%;padding:12px;min-height:50px;font-weight:700}
 
+.featuredArtists{margin:22px 0 8px}
+.featuredArtists h2{font-size:21px;line-height:1.5;margin:0 0 3px}
+.featuredArtists>p{font-size:14px;color:var(--muted);margin:0 0 12px}
+#artistCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.artistCard{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.artistCard strong{font-size:18px;line-height:1.5;overflow-wrap:anywhere}
+.artistCard small{color:var(--muted);font-size:13px}
+.artistCard a{background:var(--soft);color:var(--accent);font-weight:700;padding:8px 9px;text-align:center;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;font-size:14px}
+@media(max-width:610px){#artistCards{grid-template-columns:1fr;gap:8px}.artistCard{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;row-gap:0;align-items:center;padding:11px}.artistCard strong{font-size:16px}.artistCard small{grid-column:1}.artistCard a{grid-column:2;grid-row:1 / span 2;font-size:13px;min-width:112px}}
 #videoResults{display:grid;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr))}
 button.film{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;width:100%;min-width:0;overflow:hidden;background:var(--paper);border-radius:17px;border:1px solid var(--line);gap:0;padding:0;text-align:start;transition:box-shadow .2s,border-color .2s}
 .cover{width:100%;aspect-ratio:16/9;position:relative;background:var(--deep) url(/qoran/edition/tiles.svg);overflow:hidden}
@@ -297,8 +306,13 @@ button.film{display:flex;flex-direction:column;align-items:stretch;justify-conte
 <p>قصائد ومراثٍ من يوتيوب في حبّ الحسين وأهل بيته</p>
 </header>
 <section id="gallery" aria-label="الفيديوهات">
-<div class="field"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 17l5 5M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0"/></svg><input type="search" id="search" placeholder="ابحث باسم القصيدة أو الشاعر" aria-label="ابحث باسم القصيدة أو الشاعر" autocomplete="off" maxlength="120"></div>
+<div class="field"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 17l5 5M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0"/></svg><input type="search" id="search" placeholder="ابحث باسم القصيدة أو الرادود أو الشاعر" aria-label="ابحث باسم القصيدة أو الرادود أو الشاعر" autocomplete="off" maxlength="120"></div>
 <div id="categories" role="group" aria-label="تصفية القصائد" class="chips"></div>
+<section class="featuredArtists" id="featuredArtists" aria-labelledby="artistHeading">
+<h2 id="artistHeading">الرواديد الحسينيون</h2>
+<p>قنوات الرواديد الرسمية على YouTube. تفتح التسجيلات الأصلية من أصحاب الحقوق.</p>
+<div id="artistCards"></div>
+</section>
 <div class="count"><b id="matched" role="status"></b><span></span></div>
 <div id="videoResults"></div>
 <div id="none" hidden><p>لا توجد فيديوهات مطابقة.</p><button type="button" id="resetVideos">عرض الكل</button></div>
@@ -605,13 +619,36 @@ const mediaLibrary = (() => {
      }
      holder.hidden=!box.childElementCount;
    }
+   const featuredArtists=[
+     {name:'باسم الكربلائي',aliases:'باسم كربلاء باسم كربلائي باسم الكربلاء بسيم Basim Karbalaei',url:'https://www.youtube.com/@BasimKarbalaei'},
+     {name:'محمد باقر الخاقاني',aliases:'محمد باقر خاقاني محمد الخاقاني خاقاني Mohamad Baqer Alkhaqani MajalesAlKhaqani',url:'https://www.youtube.com/channel/UC1tc7PapZl85wvxStwhJoDQ'},
+     {name:'مسلم الوائلي',aliases:'مسلم وائلي مسلم الوالي Muslim Alwaeli',url:'https://www.youtube.com/channel/UC3B0rKVU3XWMjug0yROw6GQ'}
+   ];
+   function renderFeatured(words,invalid){
+     const area=$('featuredArtists'),cards=$('artistCards');
+     if(!area||!cards)return 0;
+     const generic='قصائد حسينية قصيدة لطمية لطميات رادود رواديد الملا الحاج عزاء مجالس دينية';
+     const found=invalid||active>0?[]:featuredArtists.filter(a=>!words.length||matches(words,normal(a.name+' '+a.aliases+' '+generic)));
+     cards.replaceChildren();
+     for(const artist of found){
+       const card=el(cards,'article','','artistCard');
+       el(card,'strong',artist.name);
+       el(card,'small','المصدر الرسمي · رابط خارجي');
+       const link=el(card,'a','فتح القناة ↗');
+       link.href=artist.url;link.target='_blank';link.rel='noopener noreferrer';
+       link.setAttribute('aria-label','فتح القناة الرسمية للرادود '+artist.name+' على YouTube');
+     }
+     area.hidden=!found.length;
+     return found.length;
+   }
    function render(more=false){
      const words=tokens(field.value);
      const invalid=field.value.trim()&&!words.length;
      highlight(metas,options.indexOf(active));
      const found=entries.filter(v=>!invalid&&(active<0||active===v.category)&&matches(words,v.search));
-     $('matched').textContent=(field.value.trim()?'نتائج البحث':'فيديوهات مختارة')+' · '+arabic(found.length);
-     $('none').hidden=!!found.length;
+     const sourceCount=renderFeatured(words,invalid);
+     $('matched').textContent=(field.value.trim()?'فيديوهات مطابقة':'فيديوهات مختارة')+' · '+arabic(found.length)+(sourceCount&&field.value.trim()?' | قنوات رسمية · '+arabic(sourceCount):'');
+     $('none').hidden=!!found.length||!!sourceCount;
      if(!more){grid.replaceChildren();limit=pageSize;links(words)}
      for(const entry of found.slice(grid.childElementCount,limit)){
        const {category,title,person,id}=entry;
@@ -633,7 +670,7 @@ const mediaLibrary = (() => {
    }
    $('nextVideos').onclick=()=>{limit+=pageSize;render(true)};
    $('resetVideos').onclick=()=>{active=-1;field.value='';render();field.focus()};
-   field.oninput=()=>render();
+   field.oninput=()=>{active=-1;render()};
    render();
  }
  function available(id){
